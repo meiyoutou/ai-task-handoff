@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我用一条链接，让 AI 唤醒我的工作台｜AI Task Handoff 技术博客</title>
+  <style>
+    :root {
+      --bg: #F3F0E8;
+      --card: #FAF8F3;
+      --ink: #1E1F1C;
+      --sub: #5A5C55;
+      --muted: #85877F;
+      --line: #DCD7CA;
+      --accent: #D8F36A;
+      --dark: #1E1F1C;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.78;
+      -webkit-font-smoothing: antialiased;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(243, 240, 232, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 20px;
+    }
+    .topbar-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill {
+      background: var(--accent);
+      color: var(--ink);
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .nav-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      appearance: none;
+      border: 1.5px solid var(--ink);
+      background: var(--card);
+      color: var(--ink);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+    .btn-primary {
+      background: var(--accent);
+    }
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 40px 20px 88px;
+    }
+    header.hero {
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 24px;
+      padding: 32px 28px;
+      margin-bottom: 36px;
+      box-shadow: 0 8px 0 rgba(30, 31, 28, 0.08);
+    }
+    .eyebrow {
+      display: inline-block;
+      background: var(--accent);
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: clamp(26px, 4vw, 38px);
+      line-height: 1.25;
+      margin: 0 0 14px;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      font-size: 17px;
+      color: var(--sub);
+      margin: 0 0 20px;
+    }
+    .meta-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--line);
+      font-size: 13px;
+      color: var(--sub);
+    }
+    article h2 {
+      font-size: 23px;
+      line-height: 1.35;
+      margin: 44px 0 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--ink);
+    }
+    article p {
+      margin: 0 0 16px;
+      font-size: 16px;
+    }
+    article ul, article ol {
+      margin: 0 0 18px;
+      padding-left: 22px;
+    }
+    article li {
+      margin-bottom: 8px;
+    }
+    .hl {
+      background: var(--accent);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+    blockquote {
+      margin: 20px 0;
+      padding: 16px 20px;
+      background: var(--card);
+      border-left: 4px solid var(--ink);
+      border-radius: 0 14px 14px 0;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .figure-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin: 24px 0;
+    }
+    figure {
+      margin: 22px 0;
+      background: var(--card);
+      border: 1.5px solid var(--ink);
+      border-radius: 18px;
+      padding: 12px;
+      text-align: center;
+    }
+    figure img {
+      width: 100%;
+      max-width: 460px;
+      height: auto;
+      border-radius: 10px;
+      display: block;
+      margin: 0 auto;
+      border: 1px solid var(--line);
+    }
+    figcaption {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--sub);
+      font-weight: 600;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      background: var(--card);
+      border: 1.5px solid var(--ink);
+      border-radius: 16px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #EAE5D7;
+      font-weight: 800;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    pre {
+      background: var(--dark);
+      color: #F6F5F0;
+      padding: 18px 20px;
+      border-radius: 16px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.65;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      margin: 18px 0;
+    }
+    .vote-box {
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 20px;
+      padding: 24px;
+      margin-top: 36px;
+    }
+    .vote-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .vote-card {
+      background: var(--bg);
+      border: 1.5px solid var(--ink);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .vote-card strong {
+      display: inline-block;
+      background: var(--accent);
+      border: 1px solid var(--ink);
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--ink);
+      color: var(--accent);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="pill">BLOG</span>
+        <span>AI Task Handoff · 跨应用唤醒实践</span>
+      </div>
+      <div class="nav-actions">
+        <button class="btn btn-primary" onclick="copyPrompt()">复制三段式改造 Prompt</button>
+        <a class="btn" href="./open/?prompt=%E8%B5%9B%E5%8D%9A%E6%9C%8B%E5%85%8B%E9%9B%A8%E5%A4%9C%E9%9C%93%E8%99%B9%E8%A1%97%E6%99%AF&size=1024x1024&model=flux&auto=0" target="_blank" rel="noopener">体验在线跳板页</a>
+        <a class="btn" href="https://xhslink.cn/o/2Zt6RyPPoCE" target="_blank" rel="noopener">小红书图文笔记</a>
+        <a class="btn" href="https://github.com/meiyoutou/ai-task-handoff" target="_blank" rel="noopener">GitHub 仓库</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header class="hero">
+      <div class="eyebrow">AI WORKFLOW ARCHITECTURE · 2026</div>
+      <h1>我用一条链接，让 AI 唤醒我的工作台：跨应用「想清楚 + 做出来」的分层实践</h1>
+      <p class="subtitle">
+        不重复造聊天轮子，也不牺牲专业工作台的控制力——用一层零成本 HTTPS 静态跳板页（URL 传入信息）与本地 MCP（控制工具），把 ChatGPT 变成你的上层规划大脑。
+      </p>
+      <div class="meta-links">
+        <span>作者：<strong>@meiyoutou</strong></span>
+        <span>·</span>
+        <a href="https://xhslink.cn/o/2Zt6RyPPoCE" target="_blank" rel="noopener" style="color: inherit;">📕 小红书原帖</a>
+        <span>·</span>
+        <a href="https://github.com/meiyoutou/ai-task-handoff/blob/main/blog/ai-task-handoff-blog.md" target="_blank" rel="noopener" style="color: inherit;">📄 查看 Markdown 原文（可直接复制到知乎/掘金/公众号）</a>
+      </div>
+    </header>
+
+    <article>
+      <figure>
+        <img src="https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-01.png" alt="封面：我用一条链接让 AI 唤醒我的工作台" />
+        <figcaption>01 · 在 ChatGPT 里聊透方案，点一下链接直接唤醒专业工作台</figcaption>
+      </figure>
+
+      <h2>一、起因：为什么我不把「聊天 AI」重新塞进自己的工具里？</h2>
+      <p>
+        我平时高频使用两类完全不同的软件：一端是 <strong>ChatGPT 这类原生聊天 AI</strong>，我习惯在手机或电脑上随时跟它聊创意、推演方案、打磨生图提示词；另一端是我自己的<strong>专业生图工作台（PanPan Workbench）</strong>，它支持无限画布、多模型切换、参考图精修与自定义 API Key 按量调用，可控性非常强，但没有多轮对话上下文。
+      </p>
+      <p>
+        最初我也想过：要不要干脆在工作台里自己接一个大模型，从头造一个「既能聊天又能生图」的全能智能体？但仔细权衡后我放弃了这个想法：
+      </p>
+      <ul>
+        <li><strong>原生聊天应用的多轮交互与上下文体验极佳</strong>：手机端随时随地语音输入、云端历史同步，是自己手搓一个简单对话框很难替代的。</li>
+        <li><strong>独立工作台的优势恰恰在于「单一专业、环境干净、分工明确」</strong>：专业工具做好参数控制与画布执行就够了，没必要为了凑齐所有场景把软件塞得越来越臃肿。</li>
+      </ul>
+
+      <figure>
+        <img src="https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-02.png" alt="为什么不自己造大应用" />
+        <figcaption>02 · 专业工具保持纯粹，通用 AI 负责聊透想法，分工明确</figcaption>
+      </figure>
+
+      <h2>二、破局：把「手动复制粘贴」变成可点击的唤醒链接</h2>
+      <p>
+        以前最繁琐的环节，是在 ChatGPT 里聊完方案后手动复制提示词、切回工作台、粘贴、调尺寸模型、再点生成。后来我把这一步改造成了<span class="hl">让 ChatGPT 直接生成带参数的唤醒链接</span>：点一下链接，系统直接拉起工作台，既可以选择<strong>仅填入输入框做二次微调（<code>auto=0</code>）</strong>，也可以选择<strong>唤醒后直接调用自己的 API Key 开始生成（<code>auto=1</code>）</strong>。
+      </p>
+
+      <figure>
+        <img src="https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-03.png" alt="点击链接直达工作台" />
+        <figcaption>03 · 聊完方案直接生成可点击链接，一键唤醒并填入工作台</figcaption>
+      </figure>
+
+      <h2>三、架构碰撞：像 Super Agent 一样，把「想清楚」和「做出来」分层</h2>
+      <p>
+        这套思路在架构上与 DeepSeek 等提出的 <strong>Super Agent</strong> 分工理念非常契合：上层是专门负责理解意图与分发任务的「规划层」，下层则是专门干活的「执行层」。区别在于，我们不需要把所有工具都塞进同一个应用，而是通过跨应用协议把它们串联起来：
+      </p>
+      <ul>
+        <li><strong>上层 · 规划大脑（ChatGPT / Claude / DeepSeek）</strong>：利用上下文窗口把模糊想法聊透，收敛成结构化参数；</li>
+        <li><strong>中层 · 唤醒与控制桥梁</strong>：<span class="hl">URL 负责传入信息</span>（跨端零配置），<span class="hl">MCP 负责控制工具</span>（本机双向自动化）；</li>
+        <li><strong>下层 · 专业执行工作台</strong>：在干净、专业的独立工具里调用自己的 API Key 与本地算力完成产出。</li>
+      </ul>
+
+      <figure>
+        <img src="https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-04.png" alt="把想清楚和做出来分层" />
+        <figcaption>04 · 像 Super Agent 的分工思路，但跨应用协作</figcaption>
+      </figure>
+
+      <h2>四、技术实现：4 步 HTTPS 跳板唤醒链路</h2>
+      <blockquote>
+        为什么要加一层 HTTPS 跳板页？因为手机版/网页版 ChatGPT 的 Markdown 渲染器默认会屏蔽非 <code>http/https</code> 的自定义协议（如 <code>panpan://</code>）。用 GitHub Pages 托管一个单文件 <code>open/index.html</code> 即可完美绕过限制。
+      </blockquote>
+      <ol>
+        <li><strong>AI 输出标准 HTTPS 链接</strong>：例如 <code>https://meiyoutou.github.io/ai-task-handoff/open/?prompt=...&amp;size=1024x1024&amp;model=flux&amp;auto=0</code>；</li>
+        <li><strong>浏览器打开静态跳板页</strong>：前端解析 Query 参数并展示预览卡片，数据全程留在本地浏览器；</li>
+        <li><strong>转发给系统协议或 Android Intent</strong>：桌面端触发 <code>panpan://open?...</code>，安卓端自动触发 <code>intent://open?...</code>；</li>
+        <li><strong>工作台拉起并填参</strong>：根据 <code>auto=0</code> 或 <code>auto=1</code> 决定停留在输入框还是立即生成。</li>
+      </ol>
+
+      <figure>
+        <img src="https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-05.png" alt="4 步唤醒链路" />
+        <figcaption>05 · 标准 HTTPS 链接 → 静态跳板页 → 系统级协议唤醒 → 工作台填参</figcaption>
+      </figure>
+
+      <h2>五、双轨制对比：URL 传入信息 vs. MCP 控制工具</h2>
+      <p>
+        在电脑端与手机/平板端同时使用后，我发现 <strong>URL 唤醒</strong> 与 <strong>本地 MCP</strong> 各自有不可替代的优势，目前在电脑端两套同时保留、互不冲突：
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>维度</th>
+              <th>URL 唤醒方案（传入信息）</th>
+              <th>本地 MCP 方案（控制工具）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>核心角色</strong></td>
+              <td>单向轻量传参，随用随开</td>
+              <td>双向全自动控制，支持直传参考图与读取状态</td>
+            </tr>
+            <tr>
+              <td><strong>适用客户端</strong></td>
+              <td>手机/网页/桌面版 ChatGPT、豆包、DeepSeek、Kimi 等所有 AI</td>
+              <td>Claude Desktop、Cursor、Windsurf 等支持本地 MCP 的桌面端</td>
+            </tr>
+            <tr>
+              <td><strong>后台常驻要求</strong></td>
+              <td><strong>无需后台常驻</strong>（系统注册表/系统协议可直接冷启动拉起）</td>
+              <td><strong>必须挂着软件</strong>（软件退出后本地 <code>127.0.0.1</code> 端口随之关闭）</td>
+            </tr>
+            <tr>
+              <td><strong>跨设备同步</strong></td>
+              <td><strong>天然跨设备</strong>（链接存于云端聊天记录，电脑、手机、平板点同一条链接即可唤醒各自工作台）</td>
+              <td><strong>默认锁死本机</strong>（仅监听本机回环地址）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure>
+        <img src="https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-06.png" alt="URL vs MCP" />
+        <figcaption>06 · URL 传入信息（跨端零后台）与 MCP 控制工具（桌面完全体）互补</figcaption>
+      </figure>
+
+      <h2>六、真实边界：参考图与移动端限制</h2>
+      <p>
+        这套 URL 唤醒方案并非万能，在实际踩坑中也有明确的边界：
+      </p>
+      <ul>
+        <li><strong>URL 容量上限约 3～4 KB</strong>：只适合传文本提示词与参数，无法直接把高清参考图塞进 URL；</li>
+        <li><strong>桌面端剪贴板接力</strong>：可以先复制参考图到剪贴板再点唤醒链接，但不符合手机、平板的触屏操作逻辑；</li>
+        <li><strong>ChatGPT Python 沙盒的额度与步骤限制</strong>：让 ChatGPT 用内置 Python 压图或把提示词写进 PNG 虽然走普通聊天额度，但免费版每 24 小时仅约 3 次 Python 调用机会（每次启动需等 5～8 秒），且手机端需先下载 PNG 再点发送才能跳转。</li>
+      </ul>
+
+      <figure>
+        <img src="https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-07.png" alt="真实边界与限制" />
+        <figcaption>07 · 坦诚交代 URL 容量限制与参考图折中方案</figcaption>
+      </figure>
+
+      <h2>七、可直接复用的「三段式通用改造提示词」</h2>
+      <p>
+        如果你想给自己的工具也加上这套能力，直接复制下方三段式提示词发给你的编程 AI 即可：
+      </p>
+
+      <pre id="prompt-code">【先填这 4 个你自己的信息】
+1. 我的工具功能：&lt;比如：AI 生图工作台 / 视频剪辑器 / 本地知识库&gt;
+2. 唤醒协议名：&lt;给软件起个英文短名，比如 myapp&gt;
+3. 跳板页公开网址：&lt;比如 https://你的用户名.github.io/仓库名/open/&gt;
+4. 需要传的参数：&lt;比如 prompt=提示词、model=模型、auto=是否立即执行(0或1)&gt;
+
+---
+
+【第一段：直接发给帮你写代码的 AI，改造你的软件】
+请帮我给当前项目接入「外部链接唤醒 + 自动填参」功能，并生成一个静态跳板页 `open/index.html`：
+1. 注册自定义协议 `&lt;唤醒协议名&gt;://open`，兼容冷启动（通过启动参数读取）与热启动（单实例监听并聚焦窗口），移动端同步配置 `&lt;唤醒协议名&gt;://open` 的 Intent Filter。
+2. 解析 URL 查询参数（如 `prompt`、`model`、`auto` 等），自动填入软件对应的输入框与配置项：
+   - 当 `auto=1` 时，填入后直接触发执行；
+   - 当 `auto=0` 或未传时，仅填入界面并聚焦，等待我手动确认。
+3. 生成一个零依赖的静态 HTML 跳板页 `open/index.html`（可部署在 GitHub Pages）：
+   - 读取当前页面的查询参数并原样转发给 `&lt;唤醒协议名&gt;://open?...`（安卓端自动使用 `intent://open?...`）；
+   - 页面展示参数预览卡片，并提供「仅填入」「立即执行」「复制唤醒指令」三个兜底按钮。
+
+---
+
+【第二段：软件改好后，发给平时陪你聊天的 AI（如 ChatGPT）】
+从现在起，我们一起讨论方案。每当方案确定或我需要交给工具执行时，请把最终参数做 URL 编码，并在回复末尾输出一条可直接点击的 Markdown 链接：
+[👉 点击在工作台打开](&lt;跳板页公开网址&gt;?prompt=&lt;URL编码后的内容&gt;&amp;auto=0)
+如果我明确说「直接执行」，请把末尾改为 `auto=1`。</pre>
+
+      <figure>
+        <img src="https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-08.png" alt="三段式改造提示词" />
+        <figcaption>08 · 三段式通用改造提示词，任何独立工具都能快速接入</figcaption>
+      </figure>
+
+      <h2>八、未来趋势：不是免费开源源码，而是开放「能力接口」</h2>
+      <p>
+        在 AI 的冲击下，越来越多人会开发垂直、高专业度的独立应用。但未来的开放，<strong>不是要求开发者把源码免费开源、让别人随意复刻自己的软件</strong>——那样反而失去了潜心做设计的意义。
+      </p>
+      <p>
+        更有可能的趋势是<span class="hl">「核心专业能力私有/付费，调用协议标准化开放」</span>：AI 是负责理解意图与规划方案的大脑，而每一个极致的专业工具都通过 URL 协议、MCP 或付费接口成为大脑可调用的「双手」，让最终产出达到只靠聊天框无法企及的高度。
+      </p>
+
+      <div class="figure-grid">
+        <figure>
+          <img src="https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-09.png" alt="未来趋势：开放接口" />
+          <figcaption>09 · 未来趋势：AI 是大脑，专业软件开放能力接口</figcaption>
+        </figure>
+        <figure>
+          <img src="https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-10.png" alt="总结与讨论" />
+          <figcaption>10 · 跨应用协作闭环总结</figcaption>
+        </figure>
+      </div>
+
+      <section class="vote-box">
+        <h3 style="margin-top: 0;">💬 互动讨论：你更偏向哪一种 AI 创作方式？</h3>
+        <p style="margin-bottom: 10px; color: var(--sub);">
+          当你在用 AI 处理生图、视频、设计或复杂工程任务时，你觉得哪种体验更好？
+        </p>
+        <div class="vote-options">
+          <div class="vote-card">
+            <strong>A · 聊天直出派（All-in-One）</strong>
+            <p style="margin: 0; font-size: 14px;">
+              带上上下文直接在同一个聊天窗口里把所有东西产出来，追求极致的省心与一气呵成。
+            </p>
+          </div>
+          <div class="vote-card">
+            <strong>B · 聊天设计 + 传入专业工具派</strong>
+            <p style="margin: 0; font-size: 14px;">
+              在聊天 AI 里聊透方案和参数，再通过链接或接口传入专业工作台精细执行，追求更高的可控性与专业上限。
+            </p>
+          </div>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <div id="toast" class="toast">已复制到剪贴板</div>
+
+  <script>
+    function copyPrompt() {
+      const text = document.getElementById('prompt-code').innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const toast = document.getElementById('toast');
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2000);
+      });
+    }
+  </script>
+</body>
+</html>
