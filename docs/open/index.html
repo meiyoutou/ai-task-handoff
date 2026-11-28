@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>正在唤醒工作台 · AI Task Handoff</title>
+  <style>
+    :root {
+      --bg: #f3f0e8;
+      --card: #fbf9f4;
+      --ink: #1e1f1c;
+      --muted: #686a63;
+      --rule: #d8d3c6;
+      --lime: #d8f36a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    .window {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+    }
+    .titlebar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 18px;
+      background: #e9e4d8;
+      border-bottom: 1.5px solid var(--rule);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink);
+    }
+    .dot.active { background: var(--lime); }
+    .body { padding: 24px 22px; }
+    .badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--lime);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      line-height: 1.3;
+    }
+    p.sub {
+      margin: 0 0 18px;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .preview {
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1.5px solid var(--rule);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      word-break: break-all;
+      max-height: 160px;
+      overflow-y: auto;
+      margin-bottom: 14px;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #eae6dc;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    button, a.btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      color: var(--ink);
+      background: var(--card);
+      transition: transform 0.08s ease;
+    }
+    button:active, a.btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--lime); }
+    .btn-full { width: 100%; }
+    .status {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="window">
+    <div class="titlebar">
+      <span class="dot active"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span style="margin-left:6px">AI TASK HANDOFF · 静态跳板页</span>
+    </div>
+    <div class="body">
+      <span class="badge">HTTPS → APP PROTOCOL</span>
+      <h1>将任务交接给专业工作台</h1>
+      <p class="sub">若浏览器拦截了自动唤起，请点击下方按钮打开工作台，或复制指令后切回应用粘贴。</p>
+
+      <div class="preview" id="promptPreview">正在解析参数...</div>
+      <div class="meta" id="metaChips"></div>
+
+      <div class="actions">
+        <a class="btn btn-primary" id="btnFillOnly" href="#">仅填入 (推荐)</a>
+        <a class="btn" id="btnAutoRun" href="#">立即执行</a>
+      </div>
+      <button class="btn-full" id="btnCopy" type="button">复制唤醒指令（切回应用粘贴）</button>
+      <div class="status" id="statusText">支持桌面自定义协议与移动端 Android Intent</div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      // 可通过 ?scheme=myapp&package=com.example.app 覆盖默认协议名与安卓包名
+      const scheme = params.get("scheme") || "panpan";
+      const pkg = params.get("package") || "com.panpan.studio";
+      const prompt = params.get("prompt") || "";
+
+      const previewEl = document.getElementById("promptPreview");
+      previewEl.textContent = prompt ? prompt : "（未检测到 prompt 参数，可通过 ?prompt=... 传入）";
+
+      const metaEl = document.getElementById("metaChips");
+      ["model", "size", "ratio", "steps", "seed", "auto"].forEach((key) => {
+        if (params.has(key)) {
+          const span = document.createElement("span");
+          span.className = "chip";
+          span.textContent = key + ": " + params.get(key);
+          metaEl.appendChild(span);
+        }
+      });
+
+      function buildTargetUrl(autoValue) {
+        const next = new URLSearchParams(params);
+        next.delete("scheme");
+        next.delete("package");
+        if (autoValue !== undefined) {
+          next.set("auto", String(autoValue));
+        }
+        const query = next.toString();
+        const isAndroid = /Android/i.test(navigator.userAgent || "");
+        if (isAndroid) {
+          return (
+            "intent://open?" +
+            query +
+            "#Intent;scheme=" +
+            encodeURIComponent(scheme) +
+            ";package=" +
+            encodeURIComponent(pkg) +
+            ";end"
+          );
+        }
+        return scheme + "://open?" + query;
+      }
+
+      function buildCustomSchemeUrl(autoValue) {
+        const next = new URLSearchParams(params);
+        next.delete("scheme");
+        next.delete("package");
+        if (autoValue !== undefined) {
+          next.set("auto", String(autoValue));
+        }
+        return scheme + "://open?" + next.toString();
+      }
+
+      const fillUrl = buildTargetUrl("0");
+      const runUrl = buildTargetUrl("1");
+
+      document.getElementById("btnFillOnly").href = fillUrl;
+      document.getElementById("btnAutoRun").href = runUrl;
+
+      document.getElementById("btnCopy").addEventListener("click", async function () {
+        const rawCmd = buildCustomSchemeUrl(params.get("auto") || "0");
+        try {
+          await navigator.clipboard.writeText(rawCmd);
+          document.getElementById("statusText").textContent = "✅ 已复制协议指令，打开工作台粘贴即可解析";
+        } catch (err) {
+          document.getElementById("statusText").textContent = "复制失败，请手动复制当前页面地址";
+        }
+      });
+
+      // 页面加载后自动尝试唤起（保留原链接中的 auto 设置，默认 0 仅填入）
+      if (prompt) {
+        const initialAuto = params.get("auto") === "1" ? "1" : "0";
+        setTimeout(function () {
+          window.location.href = buildTargetUrl(initialAuto);
+        }, 180);
+      }
+    })();
+  </script>
+</body>
+</html>
