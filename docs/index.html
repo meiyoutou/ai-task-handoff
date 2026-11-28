@@ -243,6 +243,146 @@
       font-weight: 800;
     }
 
+    /* Interactive Hero Workbench Replica inside Blog */
+    .hero-preset-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .hero-preset-btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .hero-preset-btn.active {
+      background: var(--ink);
+      color: var(--accent);
+      border-color: var(--ink);
+    }
+    .hero-action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    @media (max-width: 560px) {
+      .hero-action-row { grid-template-columns: 1fr; }
+    }
+    .hero-sim-btn {
+      appearance: none;
+      border: 1.5px solid var(--ink);
+      background: var(--card-alt);
+      color: var(--ink);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .hero-sim-btn.primary {
+      background: var(--accent);
+    }
+    .hero-sim-btn:hover {
+      transform: translateY(-1px);
+    }
+    .mini-studio-canvas {
+      background-color: #12141c;
+      background-image: radial-gradient(circle, rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+      background-size: 20px 20px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .mini-artboard-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .mini-art-thumb {
+      width: 88px;
+      height: 64px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #0f172a, #0284c7 55%, #ec4899);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .mini-art-info {
+      flex: 1;
+      min-width: 0;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .mini-art-info strong {
+      display: block;
+      color: #f8fafc;
+      font-size: 12.5px;
+      margin-bottom: 3px;
+    }
+    .mini-capsule {
+      background: rgba(24, 27, 38, 0.96);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 11px 13px;
+      transition: all 0.2s ease;
+    }
+    .mini-capsule.flash {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(216, 243, 106, 0.22);
+    }
+    .mini-pill-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .mini-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .mini-pill {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .mini-pill.skill {
+      background: rgba(216, 243, 106, 0.16);
+      color: var(--accent);
+    }
+
     /* Section Typography (Matches Slide Headers) */
     .chapter {
       padding: 36px 0;
@@ -569,31 +709,58 @@
           <span>STEP 1</span>
         </div>
         <div class="win-content">
-          <div class="chat-msg">
-            已为你整理好「赛博朋克雨夜霓虹街景」的镜头语言与光影参数，点击下方链接即可直接送入生图工作台：
+          <div class="hero-preset-bar">
+            <span style="font-size:11.5px; font-weight:800; color:var(--muted);">点选场景试试：</span>
+            <button type="button" class="hero-preset-btn active" onclick="switchHeroPreset('cyber', this)">🌃 赛博雨夜</button>
+            <button type="button" class="hero-preset-btn" onclick="switchHeroPreset('product', this)">🧴 香氛海报</button>
+            <button type="button" class="hero-preset-btn" onclick="switchHeroPreset('toy', this)">🧸 3D 潮玩</button>
           </div>
-          <a class="jump-bar" href="./open/?prompt=%E8%B5%9B%E5%8D%9A%E6%9C%8B%E5%85%8B%E9%9B%A8%E5%A4%9C%E9%9C%93%E8%99%B9%E8%A1%97%E6%99%AF%EF%BC%8C35mm%E7%94%B5%E5%BD%B1%E6%84%9F%EF%BC%8C%E6%BD%AE%E6%B9%BF%E7%9F%B3%E6%9D%BF%E8%B7%AF%E5%80%92%E5%BD%B1&size=1024x1024&model=flux&auto=0" target="_blank">
-            <span>👉 点击在工作台打开（带入提示词与模型参数）</span>
+          <div class="chat-msg" id="heroChatMsg">
+            已为你整理好「赛博朋克雨夜霓虹街景」的镜头语言与光影参数，点击下方按钮可当场预览唤醒效果，或进入 1:1 实机沙盒：
+          </div>
+          <a class="jump-bar" id="heroJumpLink" href="./open/?prompt=%E8%B5%9B%E5%8D%9A%E6%9C%8B%E5%85%8B%E9%9B%A8%E5%A4%9C%E9%9C%93%E8%99%B9%E8%A1%97%E6%99%AF%EF%BC%8C35mm%E7%94%B5%E5%BD%B1%E6%84%9F%EF%BC%8C%E6%BD%AE%E6%B9%BF%E7%9F%B3%E6%9D%BF%E8%B7%AF%E5%80%92%E5%BD%B1&size=1024x1024&model=flux&auto=0">
+            <span>👉 打开 1:1 交互式生图工作台沙盒（支持桌面/手机切换 &amp; 参考图接力）</span>
             <span>↗</span>
           </a>
+          <div class="hero-action-row">
+            <button type="button" class="hero-sim-btn primary" onclick="heroSimulate('0')">
+              ✨ 当场演示 auto=0（仅填入微调）
+            </button>
+            <button type="button" class="hero-sim-btn" onclick="heroSimulate('1')">
+              🚀 当场演示 auto=1（唤醒即刻生图）
+            </button>
+          </div>
         </div>
       </div>
 
-      <div class="jump-connector">↓ HTTPS 静态跳板页转发系统协议 ↓</div>
+      <div class="jump-connector" id="heroConnector">↓ HTTPS 静态跳板页转发系统协议 ↓</div>
 
       <div class="ui-window dark">
         <div class="win-header">
           <div class="dots"><i></i><i></i><i></i></div>
-          <span>专业生图工作台 · API Key</span>
-          <span style="color:var(--accent)">STEP 2</span>
+          <span>专业生图画布工作台 · 自有 API Key</span>
+          <span style="color:var(--accent)">STEP 2 · 实机预览</span>
         </div>
-        <div class="win-content">
-          <div class="wb-prompt">
-            赛博朋克雨夜霓虹街景，35mm电影感，潮湿石板路倒影
+        <div class="mini-studio-canvas">
+          <div class="mini-artboard-row" id="heroArtboardRow">
+            <div class="mini-art-thumb" id="heroArtThumb">1024×1024</div>
+            <div class="mini-art-info">
+              <strong id="heroArtTitle">🎨 无限画布节点 · 等待指令或点击立即生成</strong>
+              <span id="heroArtSub">支持单指平移画布、复用参数、一键沉淀为自定义技能</span>
+            </div>
           </div>
-          <div class="wb-meta">
-            <span>模型：flux · 1024×1024</span>
-            <span class="wb-status">● 已自动填入（支持仅填入微调 / 立即生成）</span>
+          <div class="mini-capsule" id="heroCapsule">
+            <div style="font-size:13.5px; color:#F6F5F0; font-weight:600; line-height:1.55;" id="heroWbPrompt">
+              赛博朋克雨夜霓虹街景，35mm电影感，潮湿石板路倒影
+            </div>
+            <div class="mini-pill-bar">
+              <div class="mini-pills">
+                <span class="mini-pill skill" id="heroSkillPill">✦ 电影级分镜光影</span>
+                <span class="mini-pill" id="heroModelPill">模型: flux</span>
+                <span class="mini-pill" id="heroSizePill">尺寸: 1024×1024</span>
+              </div>
+              <span class="wb-status" id="heroWbStatus">● auto=0 已自动填入底部胶囊栏</span>
+            </div>
           </div>
         </div>
       </div>
@@ -707,7 +874,7 @@
           <div class="step-num">03</div>
           <div>
             <strong style="font-size:15px;">自动转发系统协议或 Android Intent</strong>
-            <div style="font-size:13.5px; color:var(--sub);">电脑端触发 <code>panpan://open</code> 冷启动拉起软件；安卓端自动触发 <code>intent://open</code>。</div>
+            <div style="font-size:13.5px; color:var(--sub);">电脑端触发 <code>workbench://open</code> 冷启动拉起软件；安卓端自动触发 <code>intent://open</code>。</div>
           </div>
         </div>
         <div class="step-row active">
@@ -826,7 +993,7 @@
   <div id="toast" class="toast">已复制到剪贴板</div>
 
   <script>
-    const BLOG_MARKDOWN = "# 我用一条链接，让 AI 唤醒我的工作台：跨应用「想清楚 + 做出来」的分层实践\n\n> **原文首发与配套资源**\n> - 📕 **小红书图文笔记**：[我用一条链接，让 AI 唤醒我的工作台](https://xhslink.cn/o/2Zt6RyPPoCE)\n> - 💻 **GitHub 开源仓库（含跳板页模板与改造 Prompt）**：[meiyoutou/ai-task-handoff](https://github.com/meiyoutou/ai-task-handoff)\n> - 🔗 **在线 HTTPS 跳板页演示**：[点击体验唤醒跳板页](https://meiyoutou.github.io/ai-task-handoff/open/?prompt=%E8%B5%9B%E5%8D%9A%E6%9C%8B%E5%85%8B%E9%9B%A8%E5%A4%9C%E9%9C%93%E8%99%B9%E8%A1%97%E6%99%AF&size=1024x1024&model=flux&auto=0)\n\n![封面：我用一条链接让 AI 唤醒我的工作台](https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-01.png)\n\n---\n\n## 一、起因：为什么我不把「聊天 AI」重新塞进自己的工具里？\n\n我平时高频使用两类完全不同的软件：\n\n1. **一端是 ChatGPT 这类原生聊天 AI**：我习惯在手机或电脑上随时跟它聊创意、推演方案、打磨生图提示词。它有极佳的上下文记忆、语音输入和多轮发散体验，但**手机版 ChatGPT 无法直接接入我自己的生图 API Key，也没法直接操控我本地的画布与图层**。\n2. **另一端是我自己的专业生图工作台**：它支持无限画布、多模型切换、参考图精修、参数固定与自定义 API Key 按量调用，可控性非常强；但它本质上是一个**纯粹的执行器，没有多轮对话上下文**。\n\n![为什么不自己从头造一个大而全的 AI 应用](https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-02.png)\n\n最初我也想过：要不要干脆在工作台里自己接一个 LLM，从头造一个「既能聊天又能生图」的全能智能体？\n\n但冷静下来想，这样做有两个很大的问题：\n- **丢掉了原生大厂客户端的体验红利**：手机端 ChatGPT 的多模态理解、云端历史同步、随时随地的交互手感，是自己手搓一个简陋聊天框很难替代的。\n- **破坏了专业工具本身的纯粹性**：专业工具最大的优势恰恰在于**能力纵深、工程环境干净、单一专业、分工明确**。一旦为了凑齐所有场景往里硬塞聊天与杂项功能，软件很快就会变得臃肿。\n\n真正缺少的，其实不是再造一个大应用，而是**在「聊天 AI」与「专业工作台」之间架一座零摩擦的桥**。\n\n---\n\n## 二、破局：把「提示词转发」变成可点击的唤醒链接\n\n以前最笨的办法，是在 ChatGPT 里聊完方案，手动选中提示词 → 复制 → 切回桌面或手机工作台 → 粘贴 → 调整尺寸与模型参数 → 点击生成。只要来回改几次方案，这种机械搬运就会非常打断心流。\n\n后来我换了一个思路：**既然 ChatGPT 擅长按固定格式输出 Markdown 链接，而操作系统天生支持自定义协议（Custom URL Scheme）与 Android Intent 唤醒，为什么不让 ChatGPT 直接吐出一条带有完整参数的唤醒链接？**\n\n![点击一条链接即可从聊天窗口直达工作台](https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-03.png)\n\n现在我的工作流变成了这样：\n1. 在 ChatGPT 里正常聊创意、改方案；\n2. 方案敲定后，ChatGPT 自动在回复末尾生成一条带参数的链接（例如包含 `prompt`、`size`、`model`、`auto`）；\n3. 我点一下链接，系统直接唤醒我的工作台，自动把提示词与模型参数填进对应槽位；\n4. 我可以选择**仅填入输入框做二次微调（`auto=0`）**，也可以选择**唤醒后立即调用我自己的 API Key 开始生成（`auto=1`）**。\n\n---\n\n## 三、架构碰撞：像 Super Agent 一样，把「想清楚」和「做出来」分层\n\n做成这套工作流之后，我发现它在架构层面上与 DeepSeek 等团队提出的 **Super Agent（超级智能体）** 思路有着非常有趣的呼应。\n\nSuper Agent 的核心思想是：**上层有一个专门负责理解意图、拆解规划与分发任务的「大脑层」，下层则是各司其职的「执行层」**。\n\n区别在于，大多数 Agent 框架试图在**同一个封闭软件内部**完成上下层的调度；而我采用的是**跨应用协作**——直接把现成的顶尖聊天 AI 当作上层规划大脑，把独立的专业软件当作下层执行终端：\n\n![把「想清楚」和「做出来」分层](https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-04.png)\n\n在这套三层结构里：\n- **第一层 · 规划大脑（ChatGPT / Claude / DeepSeek 等）**：负责多轮对话、发散创意、收敛参数，把模糊想法变成结构化指令。\n- **第二层 · 唤醒与控制桥梁（URL 传入信息 / MCP 控制工具）**：负责跨应用传递上下文与指令。\n- **第三层 · 专业执行层（生图画布 / 音视频宿主 / 本地工作台）**：用自己的 API Key、本地算力和专业 UI 把结果精准做出来。\n\n---\n\n## 四、技术实现：为什么不能直接发 `scheme://`，而是需要一层 HTTPS 跳板页？\n\n在实际落地时，如果你直接让网页版或手机版 ChatGPT 输出类似 `panpan://open?prompt=...` 的自定义协议链接，会遇到一个经典的工程坑：\n\n> **主流聊天 AI 的 Markdown 渲染器出于安全策略，通常会拦截或灰掉非 `http/https` 的自定义协议链接，导致用户根本点不了。**\n\n解决办法非常轻量：**用 GitHub Pages 等零成本静态托管服务，放一个单文件 `open/index.html` 作为 HTTPS 通用跳板页。**\n\n![4 步唤醒链路图解](https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-05.png)\n\n整条链路只有 4 步，完全不经过任何后端服务器，所有参数都在浏览器本地解析转发：\n\n1. **AI 输出标准 HTTPS 链接**\n   例如：`https://meiyoutou.github.io/ai-task-handoff/open/?prompt=...&size=1024x1024&model=flux&auto=0`\n   因为是标准 HTTPS 链接，ChatGPT 手机端、网页端、桌面端全都允许直接点击。\n2. **浏览器打开静态跳板页（`open/index.html`）**\n   前端通过 `new URLSearchParams(window.location.search)` 读取全部查询参数，并在页面上渲染出清晰的参数预览卡片。\n3. **自动识别平台并触发系统协议唤醒**\n   - **Windows / macOS 桌面端**：构造 `panpan://open?...` 并跳转，由系统注册表或 LaunchServices 直接拉起本地工作台（哪怕软件处于完全退出状态，也能直接冷启动拉起）。\n   - **Android 移动端**：自动检测 User-Agent，构造 `intent://open?...#Intent;scheme=panpan;package=com.yourapp.workbench;end` 拉起原生 App。\n4. **跳板页提供手动兜底操作**\n   如果浏览器拦截了自动跳转，页面上还留有三个显式按钮：**「仅填入工作台 (`auto=0`)」**、**「填入并立即执行 (`auto=1`)」**、**「复制完整唤醒指令」**。\n\n---\n\n## 五、双轨制对比：`URL 传入信息` vs. `MCP 控制工具`\n\n在电脑端和移动端同时用了一段时间后，我总结出了一套**「URL + MCP 双轨并存」**的最佳实践。这两套方案不是替代关系，而是分别对应**「跨端零配置传入信息」**与**「本机全自动控制工具」**：\n\n![URL 传入信息 vs. MCP 控制工具](https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-06.png)\n\n| 对比维度 | URL 唤醒方案（传入信息） | 本地 MCP 方案（控制工具） |\n| :--- | :--- | :--- |\n| **核心定位** | **轻量单向传参、跨设备随用随开** | **双向全自动控制、支持大数据与参考图** |\n| **适用客户端** | 手机/网页/桌面版 ChatGPT、豆包、DeepSeek、Kimi 等**任何能发链接的 AI** | Claude Desktop、Cursor、Windsurf 等支持本地 MCP 的桌面客户端 |\n| **后台常驻要求** | **零后台占用**（协议注册在系统层，工作台完全退出也能冷启动拉起） | **必须挂着工作台进程**（依赖进程内置的 `127.0.0.1` HTTP 服务） |\n| **跨设备能力** | **天然跨设备**（链接保存在云端聊天记录里，电脑聊完拿起手机/平板点同一条链接即可拉起移动端工作台） | **默认锁死本机**（仅监听 `127.0.0.1`，跨设备需额外配置内网穿透与鉴权） |\n| **数据传输上限** | 受 URL 长度限制（适合文本提示词与轻量结构化参数） | 无 URL 长度限制，可直接传输原图、读取工作台状态 |\n\n**一句话经验**：\n- 在电脑上用支持 MCP 的客户端、且工作台本来就开着时，优先用 **MCP** 享受双向全自动体验；\n- 在手机/平板上随时随地聊方案、用网页版 ChatGPT、或者不想让工作台一直挂在后台占内存时，用 **URL 唤醒方案**最省心。\n\n---\n\n## 六、真实边界：参考图怎么传？有哪些坑？\n\n任何工程方案都有边界，这套 URL 唤醒方案在实际使用中最主要的限制是 **URL 容量上限**。\n\n![真实边界与参考图折中方案](https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-07.png)\n\n1. **URL 内置图片容量很小（约 3～4 KB）**\n   URL 查询字符串只适合传文本和配置项，没法把一张几 MB 的高清参考图直接塞进 URL。\n2. **折中方案一：剪贴板接力（适合桌面端）**\n   先把参考图复制到系统剪贴板，再点击 AI 生成的唤醒链接，工作台拉起时自动读取剪贴板图片 + URL 里的提示词。缺点是不太符合手机、平板的触屏操作直觉。\n3. **折中方案二：利用 ChatGPT 内置 Python 沙盒压图或写入 PNG 元数据**\n   可以让 ChatGPT 调用内置的 Python（数据分析）工具压缩参考图或生成带参数的 PNG 文件。但要注意两个客观限制：\n   - 免费版 ChatGPT 每 24 小时调用 Python 沙盒大约只有 **3 次左右**的额度，且每次启动沙盒要多等 **5～8 秒**；\n   - 手机端生成的 PNG 文件需要先下载到本地，再点击「用其他应用打开 / 发送到工作台」才能完成跳转，做不到像纯文本链接那样一键直达。\n\n因此，如果你的工作流重度依赖高清参考图且在电脑上操作，建议切回 **本地 MCP**；如果是以「文本方案推演 + 参数分发」为主，**URL 唤醒**则是跨端体验最顺滑的解法。\n\n---\n\n## 七、可直接复用的「三段式改造提示词」\n\n如果你手里也有自己写的独立工具（无论是 Tauri、Electron、Qt、Flutter 还是 Android 原生应用），想给它加上这套「URL 跳板唤醒 + 接收参数」的能力，不需要自己从头写协议解析代码。\n\n我整理了一套**通用三段式改造提示词**，你只需要填好开头的 4 个槽位，直接整段复制发给你的编程 AI（Copilot / Cursor / Claude Code），它就能自动帮你改好软件源码并生成 `open/index.html` 跳板页：\n\n![三段式通用改造提示词](https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-08.png)\n\n```markdown\n【先填这 4 个你自己的信息】\n1. 我的工具功能：<比如：AI 生图工作台 / 视频剪辑器 / 本地知识库>\n2. 唤醒协议名：<给软件起个英文短名，比如 myapp>\n3. 跳板页公开网址：<比如 https://你的用户名.github.io/仓库名/open/>\n4. 需要传的参数：<比如 prompt=提示词、model=模型、auto=是否立即执行(0或1)>\n\n---\n\n【第一段：直接发给帮你写代码的 AI，改造你的软件】\n请帮我给当前项目接入「外部链接唤醒 + 自动填参」功能，并生成一个静态跳板页 `open/index.html`：\n1. 注册自定义协议 `<唤醒协议名>://open`，兼容冷启动（通过启动参数读取）与热启动（单实例监听并聚焦窗口），移动端同步配置 `<唤醒协议名>://open` 的 Intent Filter。\n2. 解析 URL 查询参数（如 `prompt`、`model`、`auto` 等），自动填入软件对应的输入框与配置项：\n   - 当 `auto=1` 时，填入后直接触发执行；\n   - 当 `auto=0` 或未传时，仅填入界面并聚焦，等待我手动确认。\n3. 生成一个零依赖的静态 HTML 跳板页 `open/index.html`（可部署在 GitHub Pages）：\n   - 读取当前页面的查询参数并原样转发给 `<唤醒协议名>://open?...`（安卓端自动使用 `intent://open?...`）；\n   - 页面展示参数预览卡片，并提供「仅填入」「立即执行」「复制唤醒指令」三个兜底按钮。\n\n---\n\n【第二段：软件改好后，发给平时陪你聊天的 AI（如 ChatGPT）】\n从现在起，我们一起讨论方案。每当方案确定或我需要交给工具执行时，请把最终参数做 URL 编码，并在回复末尾输出一条可直接点击的 Markdown 链接：\n[👉 点击在工作台打开](<跳板页公开网址>?prompt=<URL编码后的内容>&auto=0)\n如果我明确说「直接执行」，请把末尾改为 `auto=1`。\n```\n\n---\n\n## 八、一点延伸思考：未来的软件，或许都会开放自己的「能力接口」\n\n折腾完这套「AI 聊方案 + 链接/接口调工具」的闭环后，我对 AI 时代的软件形态有了一个更深的感触：\n\n![未来的专业软件都会开放自己的能力接口](https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-09.png)\n\n在 AI 的冲击下，越来越多人会开发自己的垂类小工具，也有很多老牌厂商在某一个专业方向上做得极其深入——可能是极致的生图画布、调色台、工业建模器，也可能是某个垂直领域的分析工具。\n\n这些工具不需要、也不应该再去重复造一个「平庸的聊天大脑」；反过来，通用大模型也不可能把所有专业软件的精细交互都吞进一个对话框里。\n\n**未来的软件生态，很可能会走向「大脑与专业接口的解耦」**：\n- **这不意味着软件要把核心源码免费开源、让别人随意复刻**——如果辛苦打磨的专业交互被轻易照搬，软件就失去了设计的商业价值；\n- **真正的开放，是「协议与接口的开放」**：软件依然保留自己独家的专业内核与付费模式（比如按 API Key 额度、订阅制或按次计费），但对外暴露标准化的唤醒协议或 MCP 接口。\n- **通用 AI 负责做理解你的「大脑」，而无数个专业工具通过接口成为这个大脑可随时调用的「双手」**，共同把最终产出的上限推到新的高度。\n\n---\n\n![封底总结与互动问题](https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-10.png)\n\n## 九、想听听你的看法：你更喜欢哪一种 AI 工作流？\n\n最后抛出一个我最近一直在思考的问题，欢迎在评论区聊聊你的真实习惯：\n\n> **当你在用 AI 创作或解决复杂任务时，你更倾向于哪一种方式？**\n> - **派系 A（All-in-One 聊天直出派）**：所有上下文留在同一个聊天窗口里，让 AI 从头到尾直接把最终结果产出来，追求极致的省事与一气呵成；\n> - **派系 B（聊天设计 + 专业工具接力派）**：在聊天 AI 里把方案和参数推演清楚，再一键传入专业的独立工具里精细微调和执行，追求更高的可控性与专业上限。\n\n你平时更偏向 **A** 还是 **B**？或者在什么场景下你会把两者结合起来用？\n\n---\n\n### 相关链接汇总\n- 📕 **小红书图文版**：[https://xhslink.cn/o/2Zt6RyPPoCE](https://xhslink.cn/o/2Zt6RyPPoCE)\n- 💻 **GitHub 仓库（含跳板页源码与 Prompt 模板）**：[https://github.com/meiyoutou/ai-task-handoff](https://github.com/meiyoutou/ai-task-handoff)\n- 🔗 **在线跳板页 Demo**：[https://meiyoutou.github.io/ai-task-handoff/open/?prompt=赛博朋克雨夜霓虹街景&size=1024x1024&model=flux&auto=0](https://meiyoutou.github.io/ai-task-handoff/open/?prompt=%E8%B5%9B%E5%8D%9A%E6%9C%8B%E5%85%8B%E9%9B%A8%E5%A4%9C%E9%9C%93%E8%99%B9%E8%A1%97%E6%99%AF&size=1024x1024&model=flux&auto=0)\n";
+    const BLOG_MARKDOWN = "# 我用一条链接，让 AI 唤醒我的工作台：跨应用「想清楚 + 做出来」的分层实践\n\n> **原文首发与配套资源**\n> - 📕 **小红书图文笔记**：[我用一条链接，让 AI 唤醒我的工作台](https://xhslink.cn/o/2Zt6RyPPoCE)\n> - 💻 **GitHub 开源仓库（含跳板页模板与改造 Prompt）**：[meiyoutou/ai-task-handoff](https://github.com/meiyoutou/ai-task-handoff)\n> - 🔗 **在线 HTTPS 跳板页演示**：[点击体验唤醒跳板页](https://meiyoutou.github.io/ai-task-handoff/open/?prompt=%E8%B5%9B%E5%8D%9A%E6%9C%8B%E5%85%8B%E9%9B%A8%E5%A4%9C%E9%9C%93%E8%99%B9%E8%A1%97%E6%99%AF&size=1024x1024&model=flux&auto=0)\n\n![封面：我用一条链接让 AI 唤醒我的工作台](https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-01.png)\n\n---\n\n## 一、起因：为什么我不把「聊天 AI」重新塞进自己的工具里？\n\n我平时高频使用两类完全不同的软件：\n\n1. **一端是 ChatGPT 这类原生聊天 AI**：我习惯在手机或电脑上随时跟它聊创意、推演方案、打磨生图提示词。它有极佳的上下文记忆、语音输入和多轮发散体验，但**手机版 ChatGPT 无法直接接入我自己的生图 API Key，也没法直接操控我本地的画布与图层**。\n2. **另一端是我自己的专业生图工作台**：它支持无限画布、多模型切换、参考图精修、参数固定与自定义 API Key 按量调用，可控性非常强；但它本质上是一个**纯粹的执行器，没有多轮对话上下文**。\n\n![为什么不自己从头造一个大而全的 AI 应用](https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-02.png)\n\n最初我也想过：要不要干脆在工作台里自己接一个 LLM，从头造一个「既能聊天又能生图」的全能智能体？\n\n但冷静下来想，这样做有两个很大的问题：\n- **丢掉了原生大厂客户端的体验红利**：手机端 ChatGPT 的多模态理解、云端历史同步、随时随地的交互手感，是自己手搓一个简陋聊天框很难替代的。\n- **破坏了专业工具本身的纯粹性**：专业工具最大的优势恰恰在于**能力纵深、工程环境干净、单一专业、分工明确**。一旦为了凑齐所有场景往里硬塞聊天与杂项功能，软件很快就会变得臃肿。\n\n真正缺少的，其实不是再造一个大应用，而是**在「聊天 AI」与「专业工作台」之间架一座零摩擦的桥**。\n\n---\n\n## 二、破局：把「提示词转发」变成可点击的唤醒链接\n\n以前最笨的办法，是在 ChatGPT 里聊完方案，手动选中提示词 → 复制 → 切回桌面或手机工作台 → 粘贴 → 调整尺寸与模型参数 → 点击生成。只要来回改几次方案，这种机械搬运就会非常打断心流。\n\n后来我换了一个思路：**既然 ChatGPT 擅长按固定格式输出 Markdown 链接，而操作系统天生支持自定义协议（Custom URL Scheme）与 Android Intent 唤醒，为什么不让 ChatGPT 直接吐出一条带有完整参数的唤醒链接？**\n\n![点击一条链接即可从聊天窗口直达工作台](https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-03.png)\n\n现在我的工作流变成了这样：\n1. 在 ChatGPT 里正常聊创意、改方案；\n2. 方案敲定后，ChatGPT 自动在回复末尾生成一条带参数的链接（例如包含 `prompt`、`size`、`model`、`auto`）；\n3. 我点一下链接，系统直接唤醒我的工作台，自动把提示词与模型参数填进对应槽位；\n4. 我可以选择**仅填入输入框做二次微调（`auto=0`）**，也可以选择**唤醒后立即调用我自己的 API Key 开始生成（`auto=1`）**。\n\n---\n\n## 三、架构碰撞：像 Super Agent 一样，把「想清楚」和「做出来」分层\n\n做成这套工作流之后，我发现它在架构层面上与 DeepSeek 等团队提出的 **Super Agent（超级智能体）** 思路有着非常有趣的呼应。\n\nSuper Agent 的核心思想是：**上层有一个专门负责理解意图、拆解规划与分发任务的「大脑层」，下层则是各司其职的「执行层」**。\n\n区别在于，大多数 Agent 框架试图在**同一个封闭软件内部**完成上下层的调度；而我采用的是**跨应用协作**——直接把现成的顶尖聊天 AI 当作上层规划大脑，把独立的专业软件当作下层执行终端：\n\n![把「想清楚」和「做出来」分层](https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-04.png)\n\n在这套三层结构里：\n- **第一层 · 规划大脑（ChatGPT / Claude / DeepSeek 等）**：负责多轮对话、发散创意、收敛参数，把模糊想法变成结构化指令。\n- **第二层 · 唤醒与控制桥梁（URL 传入信息 / MCP 控制工具）**：负责跨应用传递上下文与指令。\n- **第三层 · 专业执行层（生图画布 / 音视频宿主 / 本地工作台）**：用自己的 API Key、本地算力和专业 UI 把结果精准做出来。\n\n---\n\n## 四、技术实现：为什么不能直接发 `scheme://`，而是需要一层 HTTPS 跳板页？\n\n在实际落地时，如果你直接让网页版或手机版 ChatGPT 输出类似 `workbench://open?prompt=...` 的自定义协议链接，会遇到一个经典的工程坑：\n\n> **主流聊天 AI 的 Markdown 渲染器出于安全策略，通常会拦截或灰掉非 `http/https` 的自定义协议链接，导致用户根本点不了。**\n\n解决办法非常轻量：**用 GitHub Pages 等零成本静态托管服务，放一个单文件 `open/index.html` 作为 HTTPS 通用跳板页。**\n\n![4 步唤醒链路图解](https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-05.png)\n\n整条链路只有 4 步，完全不经过任何后端服务器，所有参数都在浏览器本地解析转发：\n\n1. **AI 输出标准 HTTPS 链接**\n   例如：`https://meiyoutou.github.io/ai-task-handoff/open/?prompt=...&size=1024x1024&model=flux&auto=0`\n   因为是标准 HTTPS 链接，ChatGPT 手机端、网页端、桌面端全都允许直接点击。\n2. **浏览器打开静态跳板页（`open/index.html`）**\n   前端通过 `new URLSearchParams(window.location.search)` 读取全部查询参数，并在页面上渲染出清晰的参数预览卡片。\n3. **自动识别平台并触发系统协议唤醒**\n   - **Windows / macOS 桌面端**：构造 `workbench://open?...` 并跳转，由系统注册表或 LaunchServices 直接拉起本地工作台（哪怕软件处于完全退出状态，也能直接冷启动拉起）。\n   - **Android 移动端**：自动检测 User-Agent，构造 `intent://open?...#Intent;scheme=workbench;package=com.yourapp.workbench;end` 拉起原生 App。\n4. **跳板页提供手动兜底操作**\n   如果浏览器拦截了自动跳转，页面上还留有三个显式按钮：**「仅填入工作台 (`auto=0`)」**、**「填入并立即执行 (`auto=1`)」**、**「复制完整唤醒指令」**。\n\n---\n\n## 五、双轨制对比：`URL 传入信息` vs. `MCP 控制工具`\n\n在电脑端和移动端同时用了一段时间后，我总结出了一套**「URL + MCP 双轨并存」**的最佳实践。这两套方案不是替代关系，而是分别对应**「跨端零配置传入信息」**与**「本机全自动控制工具」**：\n\n![URL 传入信息 vs. MCP 控制工具](https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-06.png)\n\n| 对比维度 | URL 唤醒方案（传入信息） | 本地 MCP 方案（控制工具） |\n| :--- | :--- | :--- |\n| **核心定位** | **轻量单向传参、跨设备随用随开** | **双向全自动控制、支持大数据与参考图** |\n| **适用客户端** | 手机/网页/桌面版 ChatGPT、豆包、DeepSeek、Kimi 等**任何能发链接的 AI** | Claude Desktop、Cursor、Windsurf 等支持本地 MCP 的桌面客户端 |\n| **后台常驻要求** | **零后台占用**（协议注册在系统层，工作台完全退出也能冷启动拉起） | **必须挂着工作台进程**（依赖进程内置的 `127.0.0.1` HTTP 服务） |\n| **跨设备能力** | **天然跨设备**（链接保存在云端聊天记录里，电脑聊完拿起手机/平板点同一条链接即可拉起移动端工作台） | **默认锁死本机**（仅监听 `127.0.0.1`，跨设备需额外配置内网穿透与鉴权） |\n| **数据传输上限** | 受 URL 长度限制（适合文本提示词与轻量结构化参数） | 无 URL 长度限制，可直接传输原图、读取工作台状态 |\n\n**一句话经验**：\n- 在电脑上用支持 MCP 的客户端、且工作台本来就开着时，优先用 **MCP** 享受双向全自动体验；\n- 在手机/平板上随时随地聊方案、用网页版 ChatGPT、或者不想让工作台一直挂在后台占内存时，用 **URL 唤醒方案**最省心。\n\n---\n\n## 六、真实边界：参考图怎么传？有哪些坑？\n\n任何工程方案都有边界，这套 URL 唤醒方案在实际使用中最主要的限制是 **URL 容量上限**。\n\n![真实边界与参考图折中方案](https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-07.png)\n\n1. **URL 内置图片容量很小（约 3～4 KB）**\n   URL 查询字符串只适合传文本和配置项，没法把一张几 MB 的高清参考图直接塞进 URL。\n2. **折中方案一：剪贴板接力（适合桌面端）**\n   先把参考图复制到系统剪贴板，再点击 AI 生成的唤醒链接，工作台拉起时自动读取剪贴板图片 + URL 里的提示词。缺点是不太符合手机、平板的触屏操作直觉。\n3. **折中方案二：利用 ChatGPT 内置 Python 沙盒压图或写入 PNG 元数据**\n   可以让 ChatGPT 调用内置的 Python（数据分析）工具压缩参考图或生成带参数的 PNG 文件。但要注意两个客观限制：\n   - 免费版 ChatGPT 每 24 小时调用 Python 沙盒大约只有 **3 次左右**的额度，且每次启动沙盒要多等 **5～8 秒**；\n   - 手机端生成的 PNG 文件需要先下载到本地，再点击「用其他应用打开 / 发送到工作台」才能完成跳转，做不到像纯文本链接那样一键直达。\n\n因此，如果你的工作流重度依赖高清参考图且在电脑上操作，建议切回 **本地 MCP**；如果是以「文本方案推演 + 参数分发」为主，**URL 唤醒**则是跨端体验最顺滑的解法。\n\n---\n\n## 七、可直接复用的「三段式改造提示词」\n\n如果你手里也有自己写的独立工具（无论是 Tauri、Electron、Qt、Flutter 还是 Android 原生应用），想给它加上这套「URL 跳板唤醒 + 接收参数」的能力，不需要自己从头写协议解析代码。\n\n我整理了一套**通用三段式改造提示词**，你只需要填好开头的 4 个槽位，直接整段复制发给你的编程 AI（Copilot / Cursor / Claude Code），它就能自动帮你改好软件源码并生成 `open/index.html` 跳板页：\n\n![三段式通用改造提示词](https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-08.png)\n\n```markdown\n【先填这 4 个你自己的信息】\n1. 我的工具功能：<比如：AI 生图工作台 / 视频剪辑器 / 本地知识库>\n2. 唤醒协议名：<给软件起个英文短名，比如 myapp>\n3. 跳板页公开网址：<比如 https://你的用户名.github.io/仓库名/open/>\n4. 需要传的参数：<比如 prompt=提示词、model=模型、auto=是否立即执行(0或1)>\n\n---\n\n【第一段：直接发给帮你写代码的 AI，改造你的软件】\n请帮我给当前项目接入「外部链接唤醒 + 自动填参」功能，并生成一个静态跳板页 `open/index.html`：\n1. 注册自定义协议 `<唤醒协议名>://open`，兼容冷启动（通过启动参数读取）与热启动（单实例监听并聚焦窗口），移动端同步配置 `<唤醒协议名>://open` 的 Intent Filter。\n2. 解析 URL 查询参数（如 `prompt`、`model`、`auto` 等），自动填入软件对应的输入框与配置项：\n   - 当 `auto=1` 时，填入后直接触发执行；\n   - 当 `auto=0` 或未传时，仅填入界面并聚焦，等待我手动确认。\n3. 生成一个零依赖的静态 HTML 跳板页 `open/index.html`（可部署在 GitHub Pages）：\n   - 读取当前页面的查询参数并原样转发给 `<唤醒协议名>://open?...`（安卓端自动使用 `intent://open?...`）；\n   - 页面展示参数预览卡片，并提供「仅填入」「立即执行」「复制唤醒指令」三个兜底按钮。\n\n---\n\n【第二段：软件改好后，发给平时陪你聊天的 AI（如 ChatGPT）】\n从现在起，我们一起讨论方案。每当方案确定或我需要交给工具执行时，请把最终参数做 URL 编码，并在回复末尾输出一条可直接点击的 Markdown 链接：\n[👉 点击在工作台打开](<跳板页公开网址>?prompt=<URL编码后的内容>&auto=0)\n如果我明确说「直接执行」，请把末尾改为 `auto=1`。\n```\n\n---\n\n## 八、一点延伸思考：未来的软件，或许都会开放自己的「能力接口」\n\n折腾完这套「AI 聊方案 + 链接/接口调工具」的闭环后，我对 AI 时代的软件形态有了一个更深的感触：\n\n![未来的专业软件都会开放自己的能力接口](https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-09.png)\n\n在 AI 的冲击下，越来越多人会开发自己的垂类小工具，也有很多老牌厂商在某一个专业方向上做得极其深入——可能是极致的生图画布、调色台、工业建模器，也可能是某个垂直领域的分析工具。\n\n这些工具不需要、也不应该再去重复造一个「平庸的聊天大脑」；反过来，通用大模型也不可能把所有专业软件的精细交互都吞进一个对话框里。\n\n**未来的软件生态，很可能会走向「大脑与专业接口的解耦」**：\n- **这不意味着软件要把核心源码免费开源、让别人随意复刻**——如果辛苦打磨的专业交互被轻易照搬，软件就失去了设计的商业价值；\n- **真正的开放，是「协议与接口的开放」**：软件依然保留自己独家的专业内核与付费模式（比如按 API Key 额度、订阅制或按次计费），但对外暴露标准化的唤醒协议或 MCP 接口。\n- **通用 AI 负责做理解你的「大脑」，而无数个专业工具通过接口成为这个大脑可随时调用的「双手」**，共同把最终产出的上限推到新的高度。\n\n---\n\n![封底总结与互动问题](https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-10.png)\n\n## 九、想听听你的看法：你更喜欢哪一种 AI 工作流？\n\n最后抛出一个我最近一直在思考的问题，欢迎在评论区聊聊你的真实习惯：\n\n> **当你在用 AI 创作或解决复杂任务时，你更倾向于哪一种方式？**\n> - **派系 A（All-in-One 聊天直出派）**：所有上下文留在同一个聊天窗口里，让 AI 从头到尾直接把最终结果产出来，追求极致的省事与一气呵成；\n> - **派系 B（聊天设计 + 专业工具接力派）**：在聊天 AI 里把方案和参数推演清楚，再一键传入专业的独立工具里精细微调和执行，追求更高的可控性与专业上限。\n\n你平时更偏向 **A** 还是 **B**？或者在什么场景下你会把两者结合起来用？\n\n---\n\n### 相关链接汇总\n- 📕 **小红书图文版**：[https://xhslink.cn/o/2Zt6RyPPoCE](https://xhslink.cn/o/2Zt6RyPPoCE)\n- 💻 **GitHub 仓库（含跳板页源码与 Prompt 模板）**：[https://github.com/meiyoutou/ai-task-handoff](https://github.com/meiyoutou/ai-task-handoff)\n- 🔗 **在线跳板页 Demo**：[https://meiyoutou.github.io/ai-task-handoff/open/?prompt=赛博朋克雨夜霓虹街景&size=1024x1024&model=flux&auto=0](https://meiyoutou.github.io/ai-task-handoff/open/?prompt=%E8%B5%9B%E5%8D%9A%E6%9C%8B%E5%85%8B%E9%9B%A8%E5%A4%9C%E9%9C%93%E8%99%B9%E8%A1%97%E6%99%AF&size=1024x1024&model=flux&auto=0)\n";
 
     const slides = [
       { num: "01", title: "一条链接唤醒工作台", src: "./assets/slide-01.png" },
@@ -871,6 +1038,79 @@
       navigator.clipboard.writeText(text).then(() => {
         showToast('已复制三段式改造 Prompt');
       });
+    }
+
+    const HERO_PRESETS = {
+      cyber: {
+        chat: '已为你整理好「赛博朋克雨夜霓虹街景」的镜头语言与光影参数，点击下方按钮可当场预览唤醒效果，或进入 1:1 实机沙盒：',
+        prompt: '赛博朋克雨夜霓虹街景，35mm电影感，潮湿石板路倒影，青橙霓虹冷暖对比',
+        model: 'flux',
+        size: '1024x1024',
+        skill: '✦ 电影级分镜光影',
+        bg: 'linear-gradient(135deg, #0f172a, #0284c7 55%, #ec4899)'
+      },
+      product: {
+        chat: '已为你生成「极简琥珀香氛商业海报」的静物布光方案，点击即可送入工作台：',
+        prompt: '极简高定琥珀玻璃香氛瓶，天然苔藓与火山岩展台，清晨侧逆光水雾，8K微距摄影',
+        model: 'gpt-image-1',
+        size: '1024x1536',
+        skill: '✦ 商业静物电商海报',
+        bg: 'linear-gradient(135deg, #1c1917, #78716c 55%, #f59e0b)'
+      },
+      toy: {
+        chat: '已为你配好「3D 潮玩机甲宇航员小熊」的 Octane 渲染参数，点击即可唤醒工作台：',
+        prompt: '3D潮玩盲盒公仔，圆润机甲宇航员小熊，半透明磨砂面罩，PVC搪胶涂装，影棚柔光',
+        model: 'flux',
+        size: '1024x1024',
+        skill: '✦ 3D 潮玩盲盒渲染',
+        bg: 'linear-gradient(135deg, #1e1b4b, #4f46e5 55%, #f472b6)'
+      }
+    };
+    let currentHeroKey = 'cyber';
+
+    function switchHeroPreset(key, btnEl) {
+      currentHeroKey = key;
+      document.querySelectorAll('.hero-preset-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      heroSimulate('0');
+    }
+
+    function heroSimulate(autoMode) {
+      const p = HERO_PRESETS[currentHeroKey];
+      document.getElementById('heroChatMsg').textContent = p.chat;
+      document.getElementById('heroWbPrompt').textContent = p.prompt;
+      document.getElementById('heroSkillPill').textContent = p.skill;
+      document.getElementById('heroModelPill').textContent = '模型: ' + p.model;
+      document.getElementById('heroSizePill').textContent = '尺寸: ' + p.size;
+      document.getElementById('heroJumpLink').href =
+        `./open/?prompt=${encodeURIComponent(p.prompt)}&size=${p.size}&model=${p.model}&auto=${autoMode}`;
+
+      const capsule = document.getElementById('heroCapsule');
+      const thumb = document.getElementById('heroArtThumb');
+      const title = document.getElementById('heroArtTitle');
+      const sub = document.getElementById('heroArtSub');
+      const status = document.getElementById('heroWbStatus');
+
+      capsule.classList.add('flash');
+      setTimeout(() => capsule.classList.remove('flash'), 900);
+
+      thumb.style.background = p.bg;
+      if (autoMode === '1') {
+        status.textContent = '⚡ auto=1 唤醒后立即调用自有 API Key 生成中...';
+        title.textContent = '⏳ 正在画布创建节点并调用 ' + p.model + ' 渲染...';
+        thumb.textContent = '渲染中...';
+        setTimeout(() => {
+          thumb.textContent = p.size;
+          title.textContent = '✅ 已在无限画布生成新画板节点（' + p.model + ' · ' + p.size + '）';
+          sub.textContent = '支持单指拖拽画布、一键设为参考图 (@图1) 或存为自定义技能';
+          status.textContent = '● auto=1 已完成唤醒并自动出图';
+        }, 650);
+      } else {
+        thumb.textContent = p.size;
+        title.textContent = '🎯 已唤醒工作台并填入底部胶囊栏（等待确认或微调）';
+        sub.textContent = '可继续挂载参考图、切换 27 个内置技能或调整比例后点击生成';
+        status.textContent = '● auto=0 仅填入微调模式';
+      }
     }
   </script>
 </body>

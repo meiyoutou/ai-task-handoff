@@ -3,194 +3,1295 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>正在唤醒工作台 · AI Task Handoff</title>
+  <title>AI Task Handoff · 唤醒跳板页与 1:1 工作台实机沙盒</title>
   <style>
     :root {
       --bg: #f3f0e8;
+      --grid: #e6e1d5;
       --card: #fbf9f4;
+      --card-alt: #ede8dc;
       --ink: #1e1f1c;
+      --sub: #5a5c55;
       --muted: #686a63;
       --rule: #d8d3c6;
       --lime: #d8f36a;
+      --emerald: #10b981;
+      --studio-bg: #f3f4f8;
+      --studio-surface: #ffffff;
+      --studio-ink: #0f172a;
+      --studio-border: rgba(15, 23, 42, 0.08);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      min-height: 100vh;
+      min-height: 100dvh;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, var(--grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+      background-size: 44px 44px;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(243, 240, 232, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--rule);
+      padding: 10px 18px;
+    }
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
       display: flex;
       align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
     }
-    .window {
-      width: 100%;
-      max-width: 520px;
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1.5px solid var(--ink);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+    .back-link:hover { background: var(--lime); }
+    .brand-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: var(--sub);
+    }
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .seg-group {
+      display: inline-flex;
+      background: var(--card-alt);
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--sub);
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg-btn.active {
+      background: var(--ink);
+      color: var(--lime);
+    }
+
+    /* Main Layout */
+    .page-wrap {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 18px 18px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* 4-Step Relay Pipeline Strip */
+    .relay-strip {
+      background: var(--card);
+      border: 1.5px solid var(--ink);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: 0 6px 20px rgba(30, 31, 28, 0.05);
+    }
+    .relay-steps {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+    .relay-step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--rule);
+      background: var(--bg);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--sub);
+      transition: all 0.2s ease;
+    }
+    .relay-step.active {
+      background: var(--lime);
+      border-color: var(--ink);
+      color: var(--ink);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    }
+    .relay-step .num {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: rgba(30, 31, 28, 0.1);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+    }
+    .relay-arrow {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 900;
+    }
+    .real-launch-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .real-launch-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--ink);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .real-launch-link:hover { background: var(--lime); }
+
+    /* Dual Sandbox Grid: Left = ChatGPT & Protocol Card, Right = 1:1 Studio Workbench */
+    .sandbox-grid {
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 18px;
+      align-items: stretch;
+      min-height: 680px;
+    }
+    @media (max-width: 1040px) {
+      .sandbox-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Left Column: ChatGPT Simulator + Jump Card */
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .panel-window {
       background: var(--card);
       border: 2px solid var(--ink);
       border-radius: 18px;
       overflow: hidden;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
     }
-    .titlebar {
+    .panel-titlebar {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 14px 18px;
+      justify-content: space-between;
+      padding: 11px 15px;
       background: #e9e4d8;
       border-bottom: 1.5px solid var(--rule);
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--sub);
+    }
+    .dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
     .dot {
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       border: 1.5px solid var(--ink);
+      background: var(--card);
     }
     .dot.active { background: var(--lime); }
-    .body { padding: 24px 22px; }
-    .badge {
-      display: inline-block;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: var(--lime);
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 12px;
+    .panel-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
-    h1 {
-      margin: 0 0 8px;
-      font-size: 24px;
-      line-height: 1.3;
-    }
-    p.sub {
-      margin: 0 0 18px;
-      font-size: 14px;
+
+    /* Scenario Preset Pills */
+    .preset-label {
+      font-size: 11.5px;
+      font-weight: 800;
       color: var(--muted);
-      line-height: 1.6;
+      letter-spacing: 0.04em;
     }
-    .preview {
-      padding: 14px;
-      border-radius: 12px;
-      background: var(--bg);
-      border: 1.5px solid var(--rule);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 13px;
-      line-height: 1.55;
-      word-break: break-all;
-      max-height: 160px;
-      overflow-y: auto;
-      margin-bottom: 14px;
-    }
-    .meta {
+    .preset-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 20px;
+      gap: 6px;
+    }
+    .preset-pill {
+      appearance: none;
+      border: 1.5px solid var(--rule);
+      background: var(--bg);
+      color: var(--ink);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .preset-pill:hover { border-color: var(--ink); }
+    .preset-pill.active {
+      background: var(--ink);
+      color: var(--lime);
+      border-color: var(--ink);
+    }
+
+    /* Chat Bubble */
+    .chat-thread {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--rule);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .chat-user {
+      align-self: flex-end;
+      background: var(--ink);
+      color: #f6f5f0;
+      padding: 8px 12px;
+      border-radius: 12px 12px 2px 12px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      max-width: 90%;
+    }
+    .chat-ai {
+      align-self: flex-start;
+      background: var(--card);
+      border: 1px solid var(--rule);
+      padding: 10px 12px;
+      border-radius: 12px 12px 12px 2px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--ink);
+      width: 100%;
+    }
+    .chat-ai-link {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--lime);
+      border: 1.5px solid var(--ink);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 12.5px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.08s ease;
+    }
+    .chat-ai-link:active { transform: scale(0.98); }
+
+    /* Protocol Inspector Box */
+    .preview-box {
+      padding: 11px 12px;
+      border-radius: 11px;
+      background: #1e1f1c;
+      color: #f6f5f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.55;
+      word-break: break-all;
+    }
+    .preview-box .hl-scheme { color: var(--lime); font-weight: 700; }
+    .meta-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
     }
     .chip {
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
       background: #eae6dc;
-      font-size: 12px;
-      font-weight: 600;
+      border: 1px solid var(--rule);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink);
     }
-    .actions {
+
+    /* Action Buttons */
+    .action-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 10px;
+      gap: 8px;
     }
-    button, a.btn {
+    .btn {
       appearance: none;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 12px 14px;
-      border-radius: 12px;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 11px;
       border: 2px solid var(--ink);
-      font-size: 14px;
-      font-weight: 700;
+      font-size: 12.5px;
+      font-weight: 800;
       cursor: pointer;
       text-decoration: none;
       color: var(--ink);
       background: var(--card);
-      transition: transform 0.08s ease;
+      transition: transform 0.08s ease, background 0.12s ease;
     }
-    button:active, a.btn:active { transform: scale(0.98); }
+    .btn:hover { background: var(--card-alt); }
+    .btn:active { transform: scale(0.98); }
     .btn-primary { background: var(--lime); }
+    .btn-primary:hover { background: #cef04e; }
+    .btn-dark {
+      background: var(--ink);
+      color: var(--lime);
+    }
+    .btn-dark:hover { background: #2c2e29; }
     .btn-full { width: 100%; }
-    .status {
-      margin-top: 12px;
-      font-size: 12px;
+    .status-note {
+      font-size: 11.5px;
       color: var(--muted);
       text-align: center;
+      font-weight: 600;
+    }
+
+    /* ============================================================
+       Right Column: 1:1 Authentic Studio Workbench Replica
+       ============================================================ */
+    .workbench-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(30, 31, 28, 0.04);
+      border: 2px solid var(--ink);
+      border-radius: 20px;
+      padding: 14px;
+      position: relative;
+      overflow: hidden;
+      min-height: 680px;
+    }
+
+    /* Desktop Shell vs Mobile Phone Hardware Shell */
+    .studio-shell {
+      width: 100%;
+      height: 650px;
+      background: var(--studio-bg);
+      color: var(--studio-ink);
+      border-radius: 16px;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      transition: width 0.28s cubic-bezier(0.2, 0.9, 0.2, 1), border-radius 0.28s ease;
+    }
+    .studio-shell.mobile-mode {
+      width: 386px;
+      height: 660px;
+      border-radius: 44px;
+      border: 8px solid #27272a;
+      box-shadow: 0 26px 60px rgba(0, 0, 0, 0.32), 0 0 0 2px #52525b;
+    }
+
+    /* Dynamic Island for Mobile Mode */
+    .mobile-island {
+      display: none;
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 104px;
+      height: 26px;
+      background: #09090b;
+      border-radius: 999px;
+      z-index: 45;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 9px;
+    }
+    .mobile-island::after {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #38bdf8, #0f172a 70%);
+    }
+    .studio-shell.mobile-mode .mobile-island {
+      display: flex;
+    }
+
+    /* Desktop macOS Titlebar */
+    .studio-titlebar {
+      height: 40px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--studio-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      z-index: 30;
+      flex-shrink: 0;
+    }
+    .studio-shell.mobile-mode .studio-titlebar {
+      padding-top: 28px;
+      height: 68px;
+    }
+    .mac-lights {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .studio-shell.mobile-mode .mac-lights {
+      display: none;
+    }
+    .mac-light {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+    .mac-light.r { background: #ff5f57; }
+    .mac-light.y { background: #febc2e; }
+    .mac-light.g { background: #28c840; }
+
+    .studio-canvas-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.04);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+    .studio-canvas-pill .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+    .studio-top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #475569;
+    }
+    .api-key-badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      color: #047857;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    /* Studio Body: Left Navigation Rail + Infinite Dot Canvas */
+    .studio-body {
+      flex: 1;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+    }
+    .studio-rail {
+      width: 56px;
+      background: rgba(255, 255, 255, 0.9);
+      border-right: 1px solid var(--studio-border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 0;
+      gap: 10px;
+      z-index: 25;
+      flex-shrink: 0;
+    }
+    .studio-shell.mobile-mode .studio-rail {
+      display: none;
+    }
+    .rail-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: none;
+      background: transparent;
+      color: #64748b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .rail-btn:hover {
+      background: rgba(15, 23, 42, 0.05);
+      color: #0f172a;
+    }
+    .rail-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+    }
+
+    /* Infinite Dot Grid Canvas */
+    .studio-canvas {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background-color: #f3f4f8;
+      background-image: radial-gradient(circle, rgba(15, 23, 42, 0.16) 1px, transparent 1px);
+      background-size: 24px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Woken Protocol Banner inside Studio */
+    .wakeup-banner {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      z-index: 35;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s cubic-bezier(0.2, 0.9, 0.2, 1);
+      white-space: nowrap;
+      max-width: 92%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .wakeup-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .wakeup-banner .tag {
+      background: var(--lime);
+      color: #0f172a;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 900;
+    }
+
+    /* Artboard Cards on Canvas */
+    .canvas-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 20px 18px 8px;
+      overflow-x: auto;
+    }
+    .artboard-card {
+      width: 240px;
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.09);
+      overflow: hidden;
+      flex-shrink: 0;
+      transition: all 0.25s ease;
+    }
+    .studio-shell.mobile-mode .artboard-card {
+      width: 215px;
+    }
+    .artboard-card.new-spawn {
+      animation: popIn 0.32s cubic-bezier(0.2, 0.9, 0.2, 1);
+      border: 2px solid #0f172a;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.9) translateY(12px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .artboard-head {
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+      background: #f8fafc;
+    }
+    .artboard-visual {
+      width: 100%;
+      height: 168px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+    }
+    .studio-shell.mobile-mode .artboard-visual {
+      height: 142px;
+    }
+    .artboard-visual svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .artboard-progress {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 16px;
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .progress-track {
+      width: 80%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--lime);
+      width: 0%;
+      transition: width 0.15s linear;
+    }
+    .artboard-foot {
+      padding: 8px 10px;
+      display: flex;
+       flex-direction: column;
+      gap: 6px;
+    }
+    .artboard-prompt {
+      font-size: 11.5px;
+      color: #1e293b;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .artboard-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .ab-mini-btn {
+      appearance: none;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ab-mini-btn:hover {
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    /* Authentic Floating Acrylic Bottom Prompt Card */
+    .prompt-dock {
+      padding: 0 14px 12px;
+      z-index: 30;
+    }
+    .studio-shell.mobile-mode .prompt-dock {
+      padding: 0 8px 8px;
+    }
+    .prompt-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      border: 1.5px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 16px 40px -6px rgba(15, 23, 42, 0.11);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .prompt-card.pulse-highlight {
+      border-color: #10b981;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2), 0 16px 40px -6px rgba(15, 23, 42, 0.15);
+    }
+
+    /* Inline Reference Shelf inside Prompt Card */
+    .ref-shelf {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.03);
+      border: 1px solid rgba(15, 23, 42, 0.07);
+      border-radius: 12px;
+      padding: 6px 10px;
+    }
+    .ref-shelf.visible { display: flex; }
+    .ref-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .ref-thumb {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-start;
+      padding: 3px 5px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
+    }
+    .ref-meta {
+      font-size: 11.5px;
+      color: #334155;
+      font-weight: 600;
+    }
+    .ref-meta small {
+      display: block;
+      font-size: 10.5px;
+      color: #64748b;
+    }
+
+    /* Active Skill Chip + Textarea */
+    .prompt-input-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .skill-chip-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .skill-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #0f172a;
+      color: var(--lime);
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .prompt-textarea {
+      width: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #0f172a;
+      font-weight: 500;
+      min-height: 42px;
+    }
+
+    /* Bottom Toolbar inside Prompt Card */
+    .prompt-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+      border-top: 1px solid rgba(15, 23, 42, 0.05);
+    }
+    .tool-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tool-pill {
+      appearance: none;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      background: #f8fafc;
+      color: #1e293b;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.12s ease;
+    }
+    .tool-pill:hover {
+      border-color: #0f172a;
+      background: #f1f5f9;
+    }
+    .tool-pill.highlight {
+      background: var(--lime);
+      border-color: #0f172a;
+    }
+    .send-btn {
+      appearance: none;
+      border: none;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 7px 15px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+    .send-btn:hover { background: #1e293b; }
+    .send-btn:active { transform: scale(0.97); }
+
+    /* Mobile Bottom Tabbar (Visible in Mobile Mode) */
+    .mobile-tabbar {
+      display: none;
+      height: 50px;
+      background: rgba(255, 255, 255, 0.96);
+      border-top: 1px solid var(--studio-border);
+      grid-template-columns: repeat(4, 1fr);
+      align-items: center;
+      padding: 0 8px 6px;
+      flex-shrink: 0;
+    }
+    .studio-shell.mobile-mode .mobile-tabbar {
+      display: grid;
+    }
+    .m-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #64748b;
+    }
+    .m-tab.active {
+      color: #0f172a;
+      font-weight: 900;
     }
   </style>
 </head>
 <body>
-  <div class="window">
-    <div class="titlebar">
-      <span class="dot active"></span>
-      <span class="dot"></span>
-      <span class="dot"></span>
-      <span style="margin-left:6px">AI TASK HANDOFF · 静态跳板页</span>
-    </div>
-    <div class="body">
-      <span class="badge">HTTPS → APP PROTOCOL</span>
-      <h1>将任务交接给专业工作台</h1>
-      <p class="sub">若浏览器拦截了自动唤起，请点击下方按钮打开工作台，或复制指令后切回应用粘贴。</p>
 
-      <div class="preview" id="promptPreview">正在解析参数...</div>
-      <div class="meta" id="metaChips"></div>
-
-      <div class="actions">
-        <a class="btn btn-primary" id="btnFillOnly" href="#">仅填入 (推荐)</a>
-        <a class="btn" id="btnAutoRun" href="#">立即执行</a>
+  <!-- Top Navigation & Device Switcher -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a class="back-link" href="../">← 返回博客正文</a>
+        <span class="brand-title">AI TASK HANDOFF · 真实协议跳板 &amp; 1:1 生图工作台实机沙盒</span>
       </div>
-      <button class="btn-full" id="btnCopy" type="button">复制唤醒指令（切回应用粘贴）</button>
-      <div class="status" id="statusText">支持桌面自定义协议与移动端 Android Intent</div>
+      <div class="top-controls">
+        <div class="seg-group" role="group" aria-label="切换设备形态">
+          <button type="button" class="seg-btn active" id="modeDesktopBtn">💻 桌面端画布 (scheme://)</button>
+          <button type="button" class="seg-btn" id="modeMobileBtn">📱 手机端真机壳 (intent://)</button>
+        </div>
+      </div>
     </div>
-  </div>
+  </header>
+
+  <main class="page-wrap">
+
+    <!-- 4-Step Relay Live Status Strip -->
+    <section class="relay-strip">
+      <div class="relay-steps">
+        <div class="relay-step active" id="step1">
+          <span class="num">01</span>
+          <span>ChatGPT 生成 HTTPS 链接</span>
+        </div>
+        <span class="relay-arrow">→</span>
+        <div class="relay-step active" id="step2">
+          <span class="num">02</span>
+          <span>跳板页本地解析参数</span>
+        </div>
+        <span class="relay-arrow">→</span>
+        <div class="relay-step" id="step3">
+          <span class="num">03</span>
+          <span id="step3Label">转发系统协议冷启动</span>
+        </div>
+        <span class="relay-arrow">→</span>
+        <div class="relay-step" id="step4">
+          <span class="num">04</span>
+          <span id="step4Label">工作台自动填入 / 立即生图</span>
+        </div>
+      </div>
+      <div class="real-launch-box">
+        <a class="real-launch-link" id="realAppLaunchBtn" href="#">⚡ 拉起本机已安装客户端</a>
+      </div>
+    </section>
+
+    <!-- Main Split Sandbox -->
+    <section class="sandbox-grid">
+
+      <!-- Left Column: ChatGPT Conversation + Protocol Controls -->
+      <div class="left-col">
+        <div class="panel-window">
+          <div class="panel-titlebar">
+            <div class="dots">
+              <span class="dot active"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+            </div>
+            <span>STEP 1 · 聊天 AI 收敛方案与参数</span>
+            <span>UPPER BRAIN</span>
+          </div>
+          <div class="panel-body">
+            <div class="preset-label">切换预设灵感场景（或直接在右侧修改）：</div>
+            <div class="preset-row" id="presetRow">
+              <button type="button" class="preset-pill active" data-preset="cyber">🌃 赛博雨夜街景</button>
+              <button type="button" class="preset-pill" data-preset="product">🧴 香氛电商海报</button>
+              <button type="button" class="preset-pill" data-preset="toy">🧸 3D 潮玩公仔</button>
+              <button type="button" class="preset-pill" data-preset="portrait">🎬 电影感人像</button>
+            </div>
+
+            <div class="chat-thread">
+              <div class="chat-user" id="chatUserBubble">
+                帮我把「赛博朋克雨夜霓虹街景」收敛成适合 Flux 的专业生图参数，并发我工作台唤醒链接。
+              </div>
+              <div class="chat-ai">
+                <div id="chatAiText">
+                  已为你整理好镜头语言与光影构图参数，点击下方链接即可直接唤醒生图工作台：
+                </div>
+                <a class="chat-ai-link" id="chatWakeLink" href="#wake">
+                  <span>👉 点击在工作台打开（带入提示词与参数）</span>
+                  <span>↗</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="preset-label">当前解析到的协议载荷（零后端，纯本地解析）：</div>
+            <div class="preview-box" id="protocolPreviewBox">正在解析参数...</div>
+            <div class="meta-chips" id="metaChips"></div>
+
+            <div class="action-grid">
+              <button type="button" class="btn btn-primary" id="btnSimFill">
+                ✨ 演示「仅填入微调」(auto=0)
+              </button>
+              <button type="button" class="btn btn-dark" id="btnSimAutoRun">
+                🚀 演示「立即执行生图」(auto=1)
+              </button>
+            </div>
+
+            <div class="action-grid">
+              <button type="button" class="btn" id="btnCopyCmd">
+                📋 复制唤醒指令并粘贴解析
+              </button>
+              <button type="button" class="btn" id="btnClipboardRef">
+                🖼️ 模拟剪贴板参考图接力
+              </button>
+            </div>
+
+            <div class="status-note" id="statusText">
+              💡 提示：已同时尝试唤醒本地客户端；未安装客户端可直接在右侧交互式工作台体验全流程。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: 1:1 Authentic Studio Workbench -->
+      <div class="workbench-stage">
+        <div class="studio-shell" id="studioShell">
+          <div class="mobile-island"></div>
+
+          <!-- Studio Top Titlebar -->
+          <header class="studio-titlebar">
+            <div class="mac-lights">
+              <span class="mac-light r"></span>
+              <span class="mac-light y"></span>
+              <span class="mac-light g"></span>
+            </div>
+            <div class="studio-canvas-pill">
+              <span class="live-dot"></span>
+              <span id="studioTitleText">生图画布工作台 · 无限画布</span>
+            </div>
+            <div class="studio-top-right">
+              <span class="api-key-badge">● 自有 API Key 已就绪</span>
+            </div>
+          </header>
+
+          <!-- Studio Main Area -->
+          <div class="studio-body">
+            <!-- Desktop Left Rail -->
+            <nav class="studio-rail" aria-label="工作台导航">
+              <button type="button" class="rail-btn" title="主页">
+                <span>🏠</span>
+                <span>主页</span>
+              </button>
+              <button type="button" class="rail-btn active" title="工作区画布">
+                <span>🎨</span>
+                <span>画布</span>
+              </button>
+              <button type="button" class="rail-btn" id="railSkillBtn" title="27个专业技能">
+                <span>✦</span>
+                <span>技能</span>
+              </button>
+              <button type="button" class="rail-btn" title="设置">
+                <span>⚙️</span>
+                <span>设置</span>
+              </button>
+            </nav>
+
+            <!-- Infinite Dot-Grid Canvas -->
+            <div class="studio-canvas">
+              <div class="wakeup-banner" id="wakeupBanner">
+                <span class="tag" id="wakeupTag">AUTO=0</span>
+                <span id="wakeupText">已通过协议接管参数并填入底部输入栏</span>
+              </div>
+
+              <!-- Artboards on Canvas -->
+              <div class="canvas-stage" id="canvasStage"></div>
+
+              <!-- Authentic Bottom Floating Prompt Bar -->
+              <div class="prompt-dock">
+                <div class="prompt-card" id="studioPromptCard">
+                  <!-- Reference Image Shelf (Clipboard Relay Demo) -->
+                  <div class="ref-shelf" id="refShelf">
+                    <div class="ref-item" id="refInsertBtn" title="点击在提示词中插入 @图1">
+                      <div class="ref-thumb">图1</div>
+                      <div class="ref-meta">
+                        <span>剪贴板参考图 · 构图光影参考.png</span>
+                        <small>已通过剪贴板接力带入 · 点击缩略图插入 @图1</small>
+                      </div>
+                    </div>
+                    <button type="button" class="ab-mini-btn" id="clearRefBtn">移除</button>
+                  </div>
+
+                  <!-- Skill Chip & Prompt Textarea -->
+                  <div class="prompt-input-row">
+                    <div class="skill-chip-row" id="skillChipRow">
+                      <span class="skill-chip" id="activeSkillChip" title="点击切换内置专业技能">
+                        ✦ 技能：<span id="skillChipName">电影级分镜光影</span>
+                      </span>
+                    </div>
+                    <textarea
+                      id="studioPromptInput"
+                      class="prompt-textarea"
+                      rows="2"
+                      placeholder="输入画面描述，或直接粘贴唤醒链接自动解析..."
+                    ></textarea>
+                  </div>
+
+                  <!-- Bottom Controls Toolbar -->
+                  <div class="prompt-toolbar">
+                    <div class="tool-pills">
+                      <button type="button" class="tool-pill" id="pillAddRefBtn" title="模拟剪贴板带入参考图">
+                        + 参考图
+                      </button>
+                      <button type="button" class="tool-pill" id="pillSkillBtn" title="切换内置生图技能">
+                        ✦ 27项技能
+                      </button>
+                      <button type="button" class="tool-pill highlight" id="pillModelBtn" title="点击切换生图模型">
+                        模型: <strong id="modelVal">flux</strong>
+                      </button>
+                      <button type="button" class="tool-pill highlight" id="pillSizeBtn" title="点击切换尺寸与画幅比例">
+                        尺寸: <strong id="sizeVal">1024x1024</strong>
+                      </button>
+                    </div>
+                    <button type="button" class="send-btn" id="studioGenerateBtn">
+                      <span>⚡ 立即生成</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mobile 4-Grid Bottom Tabbar -->
+          <nav class="mobile-tabbar" aria-label="移动端底部导航">
+            <div class="m-tab">🏠 主页</div>
+            <div class="m-tab active">🎨 工作区</div>
+            <div class="m-tab">✦ 技能库</div>
+            <div class="m-tab">⚙️ 设置</div>
+          </nav>
+        </div>
+      </div>
+
+    </section>
+  </main>
 
   <script>
     (function () {
-      const params = new URLSearchParams(window.location.search);
-      // 可通过 ?scheme=myapp&package=com.example.app 覆盖默认协议名与安卓包名
-      const scheme = params.get("scheme") || "panpan";
-      const pkg = params.get("package") || "com.panpan.studio";
-      const prompt = params.get("prompt") || "";
-
-      const previewEl = document.getElementById("promptPreview");
-      previewEl.textContent = prompt ? prompt : "（未检测到 prompt 参数，可通过 ?prompt=... 传入）";
-
-      const metaEl = document.getElementById("metaChips");
-      ["model", "size", "ratio", "steps", "seed", "auto"].forEach((key) => {
-        if (params.has(key)) {
-          const span = document.createElement("span");
-          span.className = "chip";
-          span.textContent = key + ": " + params.get(key);
-          metaEl.appendChild(span);
+      const PRESETS = {
+        cyber: {
+          user: "帮我把「赛博朋克雨夜霓虹街景」收敛成适合 Flux 的专业生图参数，并发我工作台唤醒链接。",
+          prompt: "赛博朋克雨夜霓虹街景，35mm电影镜头，潮湿石板路积水倒影，青橙冷暖霓虹对比，体积雾与丁达尔光束，超高细节",
+          model: "flux",
+          size: "1024x1024",
+          skill: "电影级分镜光影",
+          palette: ["#0f172a", "#0284c7", "#ec4899", "#22d3ee"],
+          title: "赛博雨夜霓虹街景"
+        },
+        product: {
+          user: "帮我写一条极简高定木质调香氛瓶的商业静物海报提示词，用 gpt-image-1，竖图 1024x1536。",
+          prompt: "极简高定琥珀玻璃香氛瓶，置入天然苔藓与火山岩展台，清晨侧逆光穿过水雾，高级杂志静物摄影，8K微距质感",
+          model: "gpt-image-1",
+          size: "1024x1536",
+          skill: "商业静物电商海报",
+          palette: ["#1c1917", "#78716c", "#d6d3d1", "#fbbf24"],
+          title: "高定香氛商业静物"
+        },
+        toy: {
+          user: "想做一个宇航员小熊 3D 潮玩盲盒公仔，泡泡玛特质感，给我唤醒链接。",
+          prompt: "3D潮玩盲盒公仔，圆润可爱的机甲宇航员小熊，半透明磨砂亚克力面罩，PVC搪胶与金属电镀涂装，Octane渲染，柔和影棚布光",
+          model: "flux",
+          size: "1024x1024",
+          skill: "3D 潮玩盲盒渲染",
+          palette: ["#1e1b4b", "#4f46e5", "#f472b6", "#facc15"],
+          title: "3D 潮玩宇航员公仔"
+        },
+        portrait: {
+          user: "生成胶片感复古港风人像分镜，横屏 1536x1024，带王家卫电影色调。",
+          prompt: "90年代复古港风电影感人像，霓虹车窗光斑掠过侧脸，柯达5219胶片颗粒，墨绿与暖黄暗调，浅景深情绪特写",
+          model: "midjourney",
+          size: "1536x1024",
+          skill: "胶片人像情绪特写",
+          palette: ["#064e3b", "#047857", "#d97706", "#fef08a"],
+          title: "复古胶片情绪分镜"
         }
-      });
+      };
+
+      const MODELS = ["flux", "gpt-image-1", "midjourney", "sdxl-lightning"];
+      const SIZES = ["1024x1024", "1536x1024", "1024x1536"];
+      const SKILLS = ["电影级分镜光影", "商业静物电商海报", "3D 潮玩盲盒渲染", "胶片人像情绪特写", "建筑空间概念设计"];
+
+      const params = new URLSearchParams(window.location.search);
+      const scheme = params.get("scheme") || "workbench";
+      const pkg = params.get("package") || "com.ai.workbench";
+
+      let state = {
+        prompt: params.get("prompt") || PRESETS.cyber.prompt,
+        model: params.get("model") || "flux",
+        size: params.get("size") || "1024x1024",
+        auto: params.get("auto") === "1" ? "1" : "0",
+        skill: PRESETS.cyber.skill,
+        device: "desktop",
+        hasRef: false,
+        artboards: [
+          {
+            id: "ab-init",
+            title: "历史画板 · 机械少女概念设定",
+            prompt: "银白机甲少女半身像，精密碳纤维关节，柔和体积光",
+            model: "flux",
+            size: "1024x1024",
+            palette: ["#1e293b", "#475569", "#38bdf8", "#a855f7"],
+            loading: false
+          }
+        ]
+      };
+
+      // DOM Elements
+      const studioShell = document.getElementById("studioShell");
+      const studioPromptInput = document.getElementById("studioPromptInput");
+      const studioPromptCard = document.getElementById("studioPromptCard");
+      const modelVal = document.getElementById("modelVal");
+      const sizeVal = document.getElementById("sizeVal");
+      const skillChipName = document.getElementById("skillChipName");
+      const protocolPreviewBox = document.getElementById("protocolPreviewBox");
+      const metaChips = document.getElementById("metaChips");
+      const statusText = document.getElementById("statusText");
+      const wakeupBanner = document.getElementById("wakeupBanner");
+      const wakeupTag = document.getElementById("wakeupTag");
+      const wakeupText = document.getElementById("wakeupText");
+      const canvasStage = document.getElementById("canvasStage");
+      const refShelf = document.getElementById("refShelf");
+      const realAppLaunchBtn = document.getElementById("realAppLaunchBtn");
 
       function buildTargetUrl(autoValue) {
-        const next = new URLSearchParams(params);
-        next.delete("scheme");
-        next.delete("package");
-        if (autoValue !== undefined) {
-          next.set("auto", String(autoValue));
-        }
-        const query = next.toString();
-        const isAndroid = /Android/i.test(navigator.userAgent || "");
+        const q = new URLSearchParams();
+        q.set("prompt", state.prompt);
+        q.set("model", state.model);
+        q.set("size", state.size);
+        q.set("auto", String(autoValue ?? state.auto));
+        const isAndroid = state.device === "mobile" || /Android/i.test(navigator.userAgent || "");
         if (isAndroid) {
           return (
             "intent://open?" +
-            query +
+            q.toString() +
             "#Intent;scheme=" +
             encodeURIComponent(scheme) +
             ";package=" +
@@ -198,43 +1299,323 @@
             ";end"
           );
         }
-        return scheme + "://open?" + query;
+        return scheme + "://open?" + q.toString();
       }
 
-      function buildCustomSchemeUrl(autoValue) {
-        const next = new URLSearchParams(params);
-        next.delete("scheme");
-        next.delete("package");
-        if (autoValue !== undefined) {
-          next.set("auto", String(autoValue));
-        }
-        return scheme + "://open?" + next.toString();
+      function renderArtboardSvg(palette, title, size) {
+        const [c1, c2, c3, c4] = palette || ["#0f172a", "#0284c7", "#ec4899", "#22d3ee"];
+        return `
+          <svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="g-${title.length}" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="${c1}"/>
+                <stop offset="55%" stop-color="${c2}"/>
+                <stop offset="100%" stop-color="${c3}"/>
+              </linearGradient>
+            </defs>
+            <rect width="320" height="220" fill="url(#g-${title.length})"/>
+            <circle cx="245" cy="64" r="46" fill="${c4}" opacity="0.28"/>
+            <circle cx="85" cy="175" r="68" fill="${c3}" opacity="0.22"/>
+            <path d="M0 168 Q 95 130 175 162 T 320 148 L 320 220 L 0 220 Z" fill="rgba(15,23,42,0.45)"/>
+            <rect x="14" y="14" width="88" height="22" rx="11" fill="rgba(15,23,42,0.65)"/>
+            <text x="58" y="29" fill="#f8fafc" font-size="10.5" font-weight="700" text-anchor="middle" font-family="monospace">${size}</text>
+          </svg>
+        `;
       }
 
-      const fillUrl = buildTargetUrl("0");
-      const runUrl = buildTargetUrl("1");
+      function renderCanvasArtboards() {
+        canvasStage.innerHTML = "";
+        state.artboards.forEach((ab) => {
+          const card = document.createElement("div");
+          card.className = "artboard-card" + (ab.isNew ? " new-spawn" : "");
+          card.innerHTML = `
+            <div class="artboard-head">
+              <span>🎨 ${ab.title}</span>
+              <span>${ab.model}</span>
+            </div>
+            <div class="artboard-visual">
+              ${renderArtboardSvg(ab.palette, ab.title, ab.size)}
+              ${
+                ab.loading
+                  ? `<div class="artboard-progress">
+                       <span>⚡ 自有 API Key 正在渲染 (${ab.progress || 25}%)...</span>
+                       <div class="progress-track"><div class="progress-fill" style="width:${ab.progress || 25}%"></div></div>
+                     </div>`
+                  : ""
+              }
+            </div>
+            <div class="artboard-foot">
+              <div class="artboard-prompt" title="${ab.prompt}">${ab.prompt}</div>
+              <div class="artboard-actions">
+                <button type="button" class="ab-mini-btn" data-act="reuse" data-id="${ab.id}">复用参数</button>
+                <button type="button" class="ab-mini-btn" data-act="ref" data-id="${ab.id}">设为参考图</button>
+                <button type="button" class="ab-mini-btn" data-act="skill" data-id="${ab.id}">✦ 存为技能</button>
+              </div>
+            </div>
+          `;
+          canvasStage.appendChild(card);
+        });
 
-      document.getElementById("btnFillOnly").href = fillUrl;
-      document.getElementById("btnAutoRun").href = runUrl;
+        canvasStage.querySelectorAll(".ab-mini-btn").forEach((btn) => {
+          btn.addEventListener("click", function () {
+            const act = this.getAttribute("data-act");
+            const id = this.getAttribute("data-id");
+            const found = state.artboards.find((x) => x.id === id);
+            if (!found) return;
+            if (act === "reuse") {
+              state.prompt = found.prompt;
+              state.model = found.model;
+              state.size = found.size;
+              syncUI();
+              flashBanner("已复用画板参数", "提示词与模型尺寸已回填至底部输入卡");
+            } else if (act === "ref") {
+              state.hasRef = true;
+              syncUI();
+              flashBanner("参考图已挂载", "已加入底部参考图架，点击缩略图可插入 @图1");
+            } else if (act === "skill") {
+              state.skill = found.title.slice(0, 8) + "模板";
+              syncUI();
+              flashBanner("✦ 已保存为自定义技能", "已沉淀至工作台技能库，下次可一键调用");
+            }
+          });
+        });
+      }
 
-      document.getElementById("btnCopy").addEventListener("click", async function () {
-        const rawCmd = buildCustomSchemeUrl(params.get("auto") || "0");
+      function syncUI() {
+        studioPromptInput.value = state.prompt;
+        modelVal.textContent = state.model;
+        sizeVal.textContent = state.size;
+        skillChipName.textContent = state.skill;
+        refShelf.classList.toggle("visible", state.hasRef);
+
+        const targetProto = buildTargetUrl(state.auto);
+        protocolPreviewBox.innerHTML =
+          `<span class="hl-scheme">${state.device === "mobile" ? "intent://open" : scheme + "://open"}</span>?prompt=${encodeURIComponent(state.prompt.slice(0, 28))}...&amp;model=${state.model}&amp;size=${state.size}&amp;auto=${state.auto}`;
+
+        realAppLaunchBtn.href = targetProto;
+
+        metaChips.innerHTML = "";
+        [
+          ["model", state.model],
+          ["size", state.size],
+          ["auto", state.auto === "1" ? "1 (立即生图)" : "0 (仅填入微调)"],
+          ["参考图", state.hasRef ? "已挂载 @图1" : "无"]
+        ].forEach(([k, v]) => {
+          const s = document.createElement("span");
+          s.className = "chip";
+          s.textContent = `${k}: ${v}`;
+          metaChips.appendChild(s);
+        });
+      }
+
+      function highlightRelaySteps(autoMode) {
+        const s3 = document.getElementById("step3");
+        const s4 = document.getElementById("step4");
+        const s4Label = document.getElementById("step4Label");
+        s3.classList.add("active");
+        s4.classList.remove("active");
+        s4Label.textContent = autoMode === "1" ? "auto=1 唤醒并立即渲染出图" : "auto=0 仅填入工作台待微调";
+        setTimeout(() => {
+          s4.classList.add("active");
+        }, 180);
+      }
+
+      let bannerTimer = null;
+      function flashBanner(tag, text) {
+        wakeupTag.textContent = tag;
+        wakeupText.textContent = text;
+        wakeupBanner.classList.add("show");
+        studioPromptCard.classList.add("pulse-highlight");
+        clearTimeout(bannerTimer);
+        bannerTimer = setTimeout(() => {
+          wakeupBanner.classList.remove("show");
+          studioPromptCard.classList.remove("pulse-highlight");
+        }, 2800);
+      }
+
+      function triggerFillOnlyDemo() {
+        state.auto = "0";
+        syncUI();
+        highlightRelaySteps("0");
+        flashBanner("AUTO=0 仅填入", "已唤醒工作台并填入提示词与模型参数，可继续微调或挂参考图");
+        studioPromptInput.focus();
+      }
+
+      function triggerAutoGenerateDemo(sourceTag) {
+        state.auto = "1";
+        state.prompt = studioPromptInput.value.trim() || state.prompt;
+        syncUI();
+        highlightRelaySteps("1");
+        flashBanner(sourceTag || "AUTO=1 立即生图", "已唤醒工作台并直接调用本地自有 API Key 创建画板节点");
+
+        const newId = "ab-" + Date.now();
+        const palettes = [
+          ["#0f172a", "#0284c7", "#ec4899", "#22d3ee"],
+          ["#1e1b4b", "#4f46e5", "#f472b6", "#facc15"],
+          ["#064e3b", "#047857", "#d97706", "#fef08a"]
+        ];
+        const newBoard = {
+          id: newId,
+          title: state.prompt.slice(0, 10) || "新生成画板",
+          prompt: state.prompt,
+          model: state.model,
+          size: state.size,
+          palette: palettes[state.artboards.length % palettes.length],
+          loading: true,
+          progress: 20,
+          isNew: true
+        };
+        state.artboards.unshift(newBoard);
+        if (state.artboards.length > 3) state.artboards.pop();
+        renderCanvasArtboards();
+
+        let p = 20;
+        const timer = setInterval(() => {
+          p += 30;
+          newBoard.progress = Math.min(100, p);
+          if (p >= 100) {
+            clearInterval(timer);
+            newBoard.loading = false;
+            newBoard.isNew = false;
+          }
+          renderCanvasArtboards();
+        }, 280);
+      }
+
+      // Event Listeners
+      document.querySelectorAll(".preset-pill").forEach((btn) => {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".preset-pill").forEach((b) => b.classList.remove("active"));
+          this.classList.add("active");
+          const key = this.getAttribute("data-preset");
+          const preset = PRESETS[key];
+          if (!preset) return;
+          document.getElementById("chatUserBubble").textContent = preset.user;
+          state.prompt = preset.prompt;
+          state.model = preset.model;
+          state.size = preset.size;
+          state.skill = preset.skill;
+          triggerFillOnlyDemo();
+        });
+      });
+
+      document.getElementById("chatWakeLink").addEventListener("click", function (e) {
+        e.preventDefault();
+        triggerFillOnlyDemo();
+      });
+
+      document.getElementById("btnSimFill").addEventListener("click", triggerFillOnlyDemo);
+      document.getElementById("btnSimAutoRun").addEventListener("click", function () {
+        triggerAutoGenerateDemo("AUTO=1 立即执行");
+      });
+
+      document.getElementById("studioGenerateBtn").addEventListener("click", function () {
+        triggerAutoGenerateDemo("工作台手动生成");
+      });
+
+      document.getElementById("btnCopyCmd").addEventListener("click", async function () {
+        const rawCmd = buildTargetUrl(state.auto);
         try {
           await navigator.clipboard.writeText(rawCmd);
-          document.getElementById("statusText").textContent = "✅ 已复制协议指令，打开工作台粘贴即可解析";
-        } catch (err) {
-          document.getElementById("statusText").textContent = "复制失败，请手动复制当前页面地址";
+        } catch (_) {}
+        statusText.textContent = "✅ 已复制唤醒指令，并演示在工作台输入框粘贴自动拆解参数！";
+        flashBanner("📋 粘贴指令自动解析", "工作台已识别唤醒协议并自动剥离 URL 外壳、回填模型与提示词");
+      });
+
+      function toggleReferenceRelay() {
+        state.hasRef = true;
+        syncUI();
+        flashBanner("🖼️ 剪贴板参考图接力", "唤醒瞬间已自动读取系统剪贴板中的参考图并挂载为 @图1");
+      }
+
+      document.getElementById("btnClipboardRef").addEventListener("click", toggleReferenceRelay);
+      document.getElementById("pillAddRefBtn").addEventListener("click", toggleReferenceRelay);
+
+      document.getElementById("refInsertBtn").addEventListener("click", function () {
+        if (!studioPromptInput.value.includes("@图1")) {
+          studioPromptInput.value = "@图1 " + studioPromptInput.value;
+          state.prompt = studioPromptInput.value;
+          syncUI();
+          flashBanner("已插入 @图1 引用", "生成时将携带图1的构图与光影权重");
         }
       });
 
-      // 页面加载后自动尝试唤起（保留原链接中的 auto 设置，默认 0 仅填入）
-      if (prompt) {
-        const initialAuto = params.get("auto") === "1" ? "1" : "0";
+      document.getElementById("clearRefBtn").addEventListener("click", function () {
+        state.hasRef = false;
+        syncUI();
+      });
+
+      document.getElementById("pillModelBtn").addEventListener("click", function () {
+        const idx = (MODELS.indexOf(state.model) + 1) % MODELS.length;
+        state.model = MODELS[idx];
+        syncUI();
+      });
+
+      document.getElementById("pillSizeBtn").addEventListener("click", function () {
+        const idx = (SIZES.indexOf(state.size) + 1) % SIZES.length;
+        state.size = SIZES[idx];
+        syncUI();
+      });
+
+      function cycleSkill() {
+        const idx = (SKILLS.indexOf(state.skill) + 1) % SKILLS.length;
+        state.skill = SKILLS[idx];
+        syncUI();
+        flashBanner("✦ 切换专业技能", `当前挂载技能槽位：${state.skill}`);
+      }
+      document.getElementById("pillSkillBtn").addEventListener("click", cycleSkill);
+      document.getElementById("activeSkillChip").addEventListener("click", cycleSkill);
+      document.getElementById("railSkillBtn").addEventListener("click", cycleSkill);
+
+      studioPromptInput.addEventListener("input", function () {
+        state.prompt = this.value;
+        syncUI();
+      });
+
+      // Device Mode Switcher (Desktop vs Mobile Hardware Shell)
+      const modeDesktopBtn = document.getElementById("modeDesktopBtn");
+      const modeMobileBtn = document.getElementById("modeMobileBtn");
+      const step3Label = document.getElementById("step3Label");
+
+      modeDesktopBtn.addEventListener("click", function () {
+        state.device = "desktop";
+        modeDesktopBtn.classList.add("active");
+        modeMobileBtn.classList.remove("active");
+        studioShell.classList.remove("mobile-mode");
+        step3Label.textContent = "转发桌面协议冷启动";
+        syncUI();
+      });
+
+      modeMobileBtn.addEventListener("click", function () {
+        state.device = "mobile";
+        modeMobileBtn.classList.add("active");
+        modeDesktopBtn.classList.remove("active");
+        studioShell.classList.add("mobile-mode");
+        step3Label.textContent = "转发 Android Intent 唤醒";
+        syncUI();
+      });
+
+      // Initialize Sandbox
+      renderCanvasArtboards();
+      syncUI();
+      if (state.auto === "1") {
+        setTimeout(() => triggerAutoGenerateDemo("AUTO=1 立即执行"), 260);
+      } else {
+        setTimeout(() => triggerFillOnlyDemo(), 220);
+      }
+
+      // Also attempt real custom protocol launch if query string explicitly has ?prompt=...
+      if (params.has("prompt") && params.get("sandbox") !== "1") {
         setTimeout(function () {
-          window.location.href = buildTargetUrl(initialAuto);
-        }, 180);
+          const iframe = document.createElement("iframe");
+          iframe.style.display = "none";
+          iframe.src = buildTargetUrl(state.auto);
+          document.body.appendChild(iframe);
+          setTimeout(() => iframe.remove(), 2000);
+        }, 300);
       }
     })();
   </script>
 </body>
 </html>
+

@@ -63,7 +63,7 @@ Super Agent 的核心思想是：**上层有一个专门负责理解意图、拆
 
 ## 四、技术实现：为什么不能直接发 `scheme://`，而是需要一层 HTTPS 跳板页？
 
-在实际落地时，如果你直接让网页版或手机版 ChatGPT 输出类似 `panpan://open?prompt=...` 的自定义协议链接，会遇到一个经典的工程坑：
+在实际落地时，如果你直接让网页版或手机版 ChatGPT 输出类似 `workbench://open?prompt=...` 的自定义协议链接，会遇到一个经典的工程坑：
 
 > **主流聊天 AI 的 Markdown 渲染器出于安全策略，通常会拦截或灰掉非 `http/https` 的自定义协议链接，导致用户根本点不了。**
 
@@ -79,8 +79,8 @@ Super Agent 的核心思想是：**上层有一个专门负责理解意图、拆
 2. **浏览器打开静态跳板页（`open/index.html`）**
    前端通过 `new URLSearchParams(window.location.search)` 读取全部查询参数，并在页面上渲染出清晰的参数预览卡片。
 3. **自动识别平台并触发系统协议唤醒**
-   - **Windows / macOS 桌面端**：构造 `panpan://open?...` 并跳转，由系统注册表或 LaunchServices 直接拉起本地工作台（哪怕软件处于完全退出状态，也能直接冷启动拉起）。
-   - **Android 移动端**：自动检测 User-Agent，构造 `intent://open?...#Intent;scheme=panpan;package=com.yourapp.workbench;end` 拉起原生 App。
+   - **Windows / macOS 桌面端**：构造 `workbench://open?...` 并跳转，由系统注册表或 LaunchServices 直接拉起本地工作台（哪怕软件处于完全退出状态，也能直接冷启动拉起）。
+   - **Android 移动端**：自动检测 User-Agent，构造 `intent://open?...#Intent;scheme=workbench;package=com.yourapp.workbench;end` 拉起原生 App。
 4. **跳板页提供手动兜底操作**
    如果浏览器拦截了自动跳转，页面上还留有三个显式按钮：**「仅填入工作台 (`auto=0`)」**、**「填入并立即执行 (`auto=1`)」**、**「复制完整唤醒指令」**。
 
