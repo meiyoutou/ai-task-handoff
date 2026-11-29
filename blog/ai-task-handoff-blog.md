@@ -61,28 +61,52 @@ Super Agent 的核心思想是：**上层有一个专门负责理解意图、拆
 
 ---
 
-## 四、技术实现：为什么不能直接发 `scheme://`，而是需要一层 HTTPS 跳板页？
+## 四、技术原理深挖：把 URL 从「网页地址」升维成「跨应用的函数调用（RPC）」
+
+我们平时打开某个网页进行搜索、筛选或切换状态时，常常会发现浏览器地址栏的链接后面会自动加上一串 `?xxx=xxx` 的字符——这其实就是把你刚才的动作和参数，记录成了**互联网与操作系统通用的指令寻址**。
+
+> **大多数人把 URL 当成去往某个网页的门牌号；但在工程上，借助操作系统的协议路由，一条带参数的 URL 其实就是一次无需服务器、无需后台常驻、跨设备通用的本地远程过程调用（RPC）——让擅长思考的聊天 AI 写下函数参数，由擅长执行的专业工具完成落地。**
+
+### 4.1 一条唤醒 URL 由哪 6 个槽位组成？
+
+**URL（Uniform Resource Locator，统一资源定位符）** 标准定义在 **RFC 3986**。拿这套方案里的唤醒链接拆解，一行 URL 包含 6 个核心槽位：
+
+```text
+https://meiyoutou.github.io:443/ai-task-handoff/open/?prompt=赛博雨夜&model=flux&auto=0#canvas
+└─1─┘   └────────2────────┘ └3┘└─────────4──────────┘ └──────────────5──────────────┘ └──6──┘
+```
+
+1. **Scheme（协议头）**：**最关键的部分**，决定“交给谁处理”（`https://` 交给浏览器，`mailto:` 交给邮箱，`weixin://` 交给微信，`workbench://` 交给你的工作台）。
+2. **Host（主机 / 权威域）**：在 Web 里是服务器域名；在自定义协议里（如 `workbench://open`）往往直接作为**动作名（Action）**。
+3. **Port（端口）**：网络大门号（HTTPS 默认 `443`，通常省略不写）。
+4. **Path（路径）**：定位具体模块或路由（如 `/open/` 跳板页）。
+5. **Query（查询参数 `?k=v&k=v`）**：**天然的键值对（Key-Value）参数表**。你传的 `prompt`、`size`、`model`、`auto` 全装在这里。
+6. **Fragment（锚点 `#...`）**：**重要的隐私与性能特性**——`#` 后面的内容**永远不会发给任何服务器**，只在浏览器/客户端本地解析（Android 的 `intent://...#Intent;scheme=...;end` 正是利用 `#` 传递系统指令）。
+
+### 4.2 URL 的 4 个工程特性
+
+1. **纯文本、自包含（Self-Contained State）**：一条 URL 就是一份“打包好的任务单”。它不需要数据库，保存在你的 ChatGPT 云端聊天记录里，过半年在另一台手机上点开，当时的提示词、模型、尺寸依然原封不动地还原。
+2. **百分号编码（Percent-Encoding / URL Encoding）**：URL 标准只允许 ASCII 安全字符，中文“赛博朋克”会被编码成 `%E8%B5%9B%E5%8D%9A...`（UTF-8 字节的十六进制）。因此空格、换行、中文都能安全塞进一条链接而不被破坏。
+3. **零后端隐私性（Client-Side Only）**：静态页面通过 `window.location.search` 在本地内存里拆解 URL，不发 POST 请求、不落数据库，你的 Prompt 隐私完全留在自己设备上。
+4. **天然容量边界（为什么传不了高清大图）**：虽然 HTTP 协议没硬性规定 URL 长度，但浏览器、聊天框渲染器、操作系统命令行（如 Windows `CreateProcess` 参数上限 32,767 字符）决定了 URL 安全长度通常在 **2KB～8KB** 之间。所以**它天生适合传“控制指令与文本”，不适合传几 MB 的二进制原图**。
+
+### 4.3 为什么不能直接发 `scheme://`，而是串联了 5 层底层特性？
 
 在实际落地时，如果你直接让网页版或手机版 ChatGPT 输出类似 `workbench://open?prompt=...` 的自定义协议链接，会遇到一个经典的工程坑：
 
-> **主流聊天 AI 的 Markdown 渲染器出于安全策略，通常会拦截或灰掉非 `http/https` 的自定义协议链接，导致用户根本点不了。**
+> **主流聊天 AI 的 Markdown 渲染器出于安全策略（XSS 过滤），通常会拦截或灰掉非 `http/https` 的自定义协议链接，导致用户根本点不了。**
 
 解决办法非常轻量：**用 GitHub Pages 等零成本静态托管服务，放一个单文件 `open/index.html` 作为 HTTPS 通用跳板页。**
 
 ![4 步唤醒链路图解](https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-05.png)
 
-整条链路只有 4 步，完全不经过任何后端服务器，所有参数都在浏览器本地解析转发：
+整条链路表面看只有 4 步（AI 输出 HTTPS 链接 → 浏览器打开跳板页 → 触发系统协议唤醒 → 提供手动兜底按钮），但底层其实巧妙串联了 **5 层跨界特性**：
 
-1. **AI 输出标准 HTTPS 链接**
-   例如：`https://meiyoutou.github.io/ai-task-handoff/open/?prompt=...&size=1024x1024&model=flux&auto=0`
-   因为是标准 HTTPS 链接，ChatGPT 手机端、网页端、桌面端全都允许直接点击。
-2. **浏览器打开静态跳板页（`open/index.html`）**
-   前端通过 `new URLSearchParams(window.location.search)` 读取全部查询参数，并在页面上渲染出清晰的参数预览卡片。
-3. **自动识别平台并触发系统协议唤醒**
-   - **Windows / macOS 桌面端**：构造 `workbench://open?...` 并跳转，由系统注册表或 LaunchServices 直接拉起本地工作台（哪怕软件处于完全退出状态，也能直接冷启动拉起）。
-   - **Android 移动端**：自动检测 User-Agent，构造 `intent://open?...#Intent;scheme=workbench;package=com.yourapp.workbench;end` 拉起原生 App。
-4. **跳板页提供手动兜底操作**
-   如果浏览器拦截了自动跳转，页面上还留有三个显式按钮：**「仅填入工作台 (`auto=0`)」**、**「填入并立即执行 (`auto=1`)」**、**「复制完整唤醒指令」**。
+1. **AI 层 · LLM 的「结构化拼装」与 Markdown 富文本特性**：大模型没法直接调你手机上的本地软件，但极其擅长按规则拼接字符串，并渲染 `[点击打开](https://...)` 超链接——本质上是把“自然语言对话”编译成了“URL 查询字符串”。
+2. **安全沙盒层 · 聊天客户端的「协议白名单」绕过特性**：用 GitHub Pages 托管合法的 `https://` 网址通过聊天框白名单，点开后再由网页 JS 执行 `window.location.href = "workbench://..."` 完成二次跳板。
+3. **OS 内核层 · 操作系统的「协议分发器（Protocol Handler）」特性**：无论是 Windows 注册表（`HKEY_CLASSES_ROOT`）、macOS（`Info.plist` / LaunchServices）还是 Android（`<intent-filter>`），**操作系统本身就是一个巨大的 URL 路由器**。遇到 `workbench://` 时，软件没开就直接从硬盘**冷启动拉起进程**并把 URL 作为启动参数（`argv`）传入；软件已开则由**单实例插件（Single-Instance）**拦截并聚焦已有窗口。
+4. **移动端跨沙盒层 · Android 特有的 `intent://` 语法糖**：手机浏览器对非标准协议限制极严，但 Chrome / Android WebView 原生支持 `intent://open?prompt=...#Intent;scheme=workbench;package=com.xxx;end` 规范，既能精准拉起 App，又能在未安装时优雅降级。
+5. **突破容量层 · 剪贴板作为「带外数据通道（Out-of-Band Channel）」**：计算机网络里经典的**「控制面与数据面分离」**——**URL 是控制面（Control Plane）**，负责唤醒进程、传文本 Prompt 与模型参数；**系统剪贴板是数据面（Data Plane）**，负责暂存几 MB 的参考图像素，工作台被唤醒瞬间读取剪贴板，两者在本地汇合。
 
 ---
 
