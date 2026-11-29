@@ -5,7 +5,7 @@
 > - 💻 **GitHub 开源仓库（含跳板页模板与改造 Prompt）**：[meiyoutou/ai-task-handoff](https://github.com/meiyoutou/ai-task-handoff)
 > - 🔗 **在线 HTTPS 跳板页演示**：[点击体验唤醒跳板页](https://meiyoutou.github.io/ai-task-handoff/open/?prompt=%E8%B5%9B%E5%8D%9A%E6%9C%8B%E5%85%8B%E9%9B%A8%E5%A4%9C%E9%9C%93%E8%99%B9%E8%A1%97%E6%99%AF&size=1024x1024&model=flux&auto=0)
 
-![封面：我用一条链接让 AI 唤醒我的工作台](https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-01.png)
+![封面：我用一条链接让 AI 唤醒我的工作台](https://gcore.jsdelivr.net/gh/meiyoutou/ai-task-handoff@main/docs/assets/slide-01.png)
 
 ---
 
@@ -16,7 +16,7 @@
 1. **一端是 ChatGPT 这类原生聊天 AI**：我习惯在手机或电脑上随时跟它聊创意、推演方案、打磨生图提示词。它有极佳的上下文记忆、语音输入和多轮发散体验，但**手机版 ChatGPT 无法直接接入我自己的生图 API Key，也没法直接操控我本地的画布与图层**。
 2. **另一端是我自己的专业生图工作台**：它支持无限画布、多模型切换、参考图精修、参数固定与自定义 API Key 按量调用，可控性非常强；但它本质上是一个**纯粹的执行器，没有多轮对话上下文**。
 
-![为什么不自己从头造一个大而全的 AI 应用](https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-02.png)
+![为什么不自己从头造一个大而全的 AI 应用](https://gcore.jsdelivr.net/gh/meiyoutou/ai-task-handoff@main/docs/assets/slide-02.png)
 
 最初我也想过：要不要干脆在工作台里自己接一个 LLM，从头造一个「既能聊天又能生图」的全能智能体？
 
@@ -34,7 +34,7 @@
 
 后来我换了一个思路：**既然 ChatGPT 擅长按固定格式输出 Markdown 链接，而操作系统天生支持自定义协议（Custom URL Scheme）与 Android Intent 唤醒，为什么不让 ChatGPT 直接吐出一条带有完整参数的唤醒链接？**
 
-![点击一条链接即可从聊天窗口直达工作台](https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-03.png)
+![点击一条链接即可从聊天窗口直达工作台](https://gcore.jsdelivr.net/gh/meiyoutou/ai-task-handoff@main/docs/assets/slide-03.png)
 
 现在我的工作流变成了这样：
 1. 在 ChatGPT 里正常聊创意、改方案；
@@ -52,7 +52,7 @@ Super Agent 的核心思想是：**上层有一个专门负责理解意图、拆
 
 区别在于，大多数 Agent 框架试图在**同一个封闭软件内部**完成上下层的调度；而我采用的是**跨应用协作**——直接把现成的顶尖聊天 AI 当作上层规划大脑，把独立的专业软件当作下层执行终端：
 
-![把「想清楚」和「做出来」分层](https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-04.png)
+![把「想清楚」和「做出来」分层](https://gcore.jsdelivr.net/gh/meiyoutou/ai-task-handoff@main/docs/assets/slide-04.png)
 
 在这套三层结构里：
 - **第一层 · 规划大脑（ChatGPT / Claude / DeepSeek 等）**：负责多轮对话、发散创意、收敛参数，把模糊想法变成结构化指令。
@@ -98,7 +98,7 @@ https://meiyoutou.github.io:443/ai-task-handoff/open/?prompt=赛博雨夜&model=
 
 解决办法非常轻量：**用 GitHub Pages 等零成本静态托管服务，放一个单文件 `open/index.html` 作为 HTTPS 通用跳板页。**
 
-![4 步唤醒链路图解](https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-05.png)
+![4 步唤醒链路图解](https://gcore.jsdelivr.net/gh/meiyoutou/ai-task-handoff@main/docs/assets/slide-05.png)
 
 整条链路表面看只有 4 步（AI 输出 HTTPS 链接 → 浏览器打开跳板页 → 触发系统协议唤醒 → 提供手动兜底按钮），但底层其实巧妙串联了 **5 层跨界特性**：
 
@@ -114,7 +114,7 @@ https://meiyoutou.github.io:443/ai-task-handoff/open/?prompt=赛博雨夜&model=
 
 在电脑端和移动端同时用了一段时间后，我总结出了一套**「URL + MCP 双轨并存」**的最佳实践。这两套方案不是替代关系，而是分别对应**「跨端零配置传入信息」**与**「本机全自动控制工具」**：
 
-![URL 传入信息 vs. MCP 控制工具](https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-06.png)
+![URL 传入信息 vs. MCP 控制工具](https://gcore.jsdelivr.net/gh/meiyoutou/ai-task-handoff@main/docs/assets/slide-06.png)
 
 | 对比维度 | URL 唤醒方案（传入信息） | 本地 MCP 方案（控制工具） |
 | :--- | :--- | :--- |
@@ -134,7 +134,7 @@ https://meiyoutou.github.io:443/ai-task-handoff/open/?prompt=赛博雨夜&model=
 
 任何工程方案都有边界，这套 URL 唤醒方案在实际使用中最主要的限制是 **URL 容量上限**。
 
-![真实边界与参考图折中方案](https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-07.png)
+![真实边界与参考图折中方案](https://gcore.jsdelivr.net/gh/meiyoutou/ai-task-handoff@main/docs/assets/slide-07.png)
 
 1. **URL 内置图片容量很小（约 3～4 KB）**
    URL 查询字符串只适合传文本和配置项，没法把一张几 MB 的高清参考图直接塞进 URL。
@@ -155,7 +155,7 @@ https://meiyoutou.github.io:443/ai-task-handoff/open/?prompt=赛博雨夜&model=
 
 我整理了一套**通用三段式改造提示词**，你只需要填好开头的 4 个槽位，直接整段复制发给你的编程 AI（Copilot / Cursor / Claude Code），它就能自动帮你改好软件源码并生成 `open/index.html` 跳板页：
 
-![三段式通用改造提示词](https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-08.png)
+![三段式通用改造提示词](https://gcore.jsdelivr.net/gh/meiyoutou/ai-task-handoff@main/docs/assets/slide-08.png)
 
 ```markdown
 【先填这 4 个你自己的信息】
@@ -192,7 +192,7 @@ https://meiyoutou.github.io:443/ai-task-handoff/open/?prompt=赛博雨夜&model=
 
 **我真正想表达的核心观点是：我们可能不必拘束于把所有的工具都塞进同一个应用里，非要造一个无所不包的「超级大应用」；而是把大模型作为「大脑」使用，各种专业应用像工具一样，通过接口或各种协议接入这个大脑即可联调。**
 
-![未来的专业软件都会开放自己的能力接口](https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-09.png)
+![未来的专业软件都会开放自己的能力接口](https://gcore.jsdelivr.net/gh/meiyoutou/ai-task-handoff@main/docs/assets/slide-09.png)
 
 在 AI 的冲击下，越来越多人会开发自己的垂类小工具，也有很多老牌厂商在某一个专业方向上做得极其深入——可能是极致的生图画布、调色台、工业建模器，也可能是某个垂直领域的分析工具。
 
@@ -205,7 +205,7 @@ https://meiyoutou.github.io:443/ai-task-handoff/open/?prompt=赛博雨夜&model=
 
 ---
 
-![封底总结与互动问题](https://raw.githubusercontent.com/meiyoutou/ai-task-handoff/main/assets/slide-10.png)
+![封底总结与互动问题](https://gcore.jsdelivr.net/gh/meiyoutou/ai-task-handoff@main/docs/assets/slide-10.png)
 
 ## 九、想听听你的看法：你更喜欢哪一种 AI 工作流？
 
