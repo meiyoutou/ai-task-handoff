@@ -2,6 +2,8 @@
 
 > **把「想清楚」和「做出来」分层——像 Super Agent 的分工思路，但用于跨应用协作。**
 >
+> 💡 **核心观点**：说了这么多，并不是说 URL 唤醒有多么高深或完美（它也受限于容量和单向传参，有自己的优缺点，只是一个务实的折中方案）。**真正想表达的是：我们不必拘束于把所有工具都硬塞进同一个应用、造一个臃肿的「超级大应用」；而是把大模型当作「大脑」，让各种独立的专业应用像工具一样通过接口或协议接入大脑联调。**
+>
 > - 📕 **小红书实践笔记**：[我用一条链接，让 AI 唤醒我的工作台](https://xhslink.cn/o/2Zt6RyPPoCE)
 > - 📝 **在线技术博客长文**：[https://meiyoutou.github.io/ai-task-handoff/](https://meiyoutou.github.io/ai-task-handoff/) ｜ [Markdown 稿件（含外链图，可直发知乎/掘金/公众号）](./blog/ai-task-handoff-blog.md)
 > - 🔗 **在线 HTTPS 跳板页 Demo**：[点击体验唤醒跳板页](https://meiyoutou.github.io/ai-task-handoff/open/?prompt=%E8%B5%9B%E5%8D%9A%E6%9C%8B%E5%85%8B%E9%9B%A8%E5%A4%9C%E9%9C%93%E8%99%B9%E8%A1%97%E6%99%AF&size=1024x1024&model=flux&auto=0)
